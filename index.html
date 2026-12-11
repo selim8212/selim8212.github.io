@@ -32,6 +32,11 @@
         ::-webkit-scrollbar-track { background: #0f0f0f; }
         ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #555555; }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+        }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
     </style>
 </head>
 <body class="bg-yt-black text-white min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white transition-colors duration-300 relative" id="body-theme">
@@ -39,7 +44,7 @@
     <!-- HEADER -->
     <header class="fixed top-0 left-0 right-0 h-14 bg-yt-black/90 backdrop-blur-md border-b border-yt-border px-4 flex items-center justify-between z-50">
         <div class="flex items-center space-x-4">
-            <button id="menu-toggle" class="p-2 hover:bg-yt-hover rounded-full transition text-gray-300 active:scale-95">
+            <button id="menu-toggle" onclick="toggleSidebar()" class="p-2 hover:bg-yt-hover rounded-full transition text-gray-300 active:scale-95">
                 <i class="fa-solid fa-bars text-lg"></i>
             </button>
             <a href="#" onclick="location.reload();" class="flex items-center space-x-2 cursor-pointer group">
@@ -72,6 +77,11 @@
             <button onclick="openSettingsModal()" class="p-2 hover:bg-yt-hover rounded-full transition text-gray-300 active:scale-90" title="Ayarlar">
                 <i class="fa-solid fa-gear text-lg"></i>
             </button>
+
+            <!-- KULLANICI / GİRİŞ ALANI -->
+            <div id="header-auth-area" class="relative">
+                <!-- JS ile doldurulacak -->
+            </div>
         </div>
     </header>
 
@@ -100,7 +110,7 @@
         </aside>
 
         <!-- İÇERİK ALANI -->
-        <main class="flex-1 ml-64 p-6 transition-all duration-300">
+        <main id="main-content" class="flex-1 ml-64 p-6 transition-all duration-300">
             <div class="flex items-center justify-between mb-6">
                 <h1 id="section-title" class="text-xl font-bold flex items-center gap-2">
                     <i class="fa-solid fa-sparkles text-red-500"></i>
@@ -112,6 +122,177 @@
                 <!-- Videolar Buraya Gelecek -->
             </div>
         </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- E-POSTA İLE GİRİŞ, SELÇUK DOĞRULAMA MAİLİ & HESAP KURULUM SİSTEMİ     -->
+    <!-- ===================================================================== -->
+    <div id="auth-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+        
+        <!-- ADIM 1: MAİL GİRİŞİ VE KAYITLI HESAPLARA GEÇİŞ -->
+        <div id="auth-step-email" class="bg-yt-card border border-yt-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transition-all">
+            <div class="px-6 py-4 border-b border-yt-border flex items-center justify-between bg-yt-black/50">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-red-600 text-white p-1.5 rounded-lg">
+                        <i class="fa-solid fa-envelope text-xs"></i>
+                    </div>
+                    <h2 class="text-base font-bold">SelTube Hesap Girişi</h2>
+                </div>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-yt-hover transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- KAYITLI HESAPLAR VARSA BURADA GÖRÜNÜR -->
+                <div id="saved-accounts-section" class="hidden space-y-2.5">
+                    <div class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between">
+                        <span>Kayıtlı Hesaplara Geç</span>
+                        <span class="text-[10px] text-red-400 font-normal">Tek tıkla oturum aç</span>
+                    </div>
+                    <div id="saved-accounts-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <!-- Kayıtlı hesaplar JS ile listelenecek -->
+                    </div>
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-yt-border"></div>
+                        <span class="flex-shrink mx-3 text-[11px] text-gray-500">veya yeni mail ile giriş yap</span>
+                        <div class="flex-grow border-t border-yt-border"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="login-email-input" class="block text-xs font-semibold text-gray-300">E-Posta Adresin</label>
+                    <div class="flex items-center bg-[#121212] border border-yt-border focus-within:border-red-600 rounded-xl px-3.5 py-2.5 transition">
+                        <i class="fa-solid fa-at text-gray-500 mr-2.5 text-sm"></i>
+                        <input type="email" id="login-email-input" placeholder="ornek@gmail.com" class="bg-transparent w-full text-sm text-white focus:outline-none placeholder-gray-600">
+                    </div>
+                    <p id="email-error-msg" class="text-xs text-red-500 hidden">Lütfen geçerli bir e-posta adresi girin.</p>
+                </div>
+
+                <div class="bg-[#121212] border border-yt-border/80 rounded-xl p-3 flex items-start space-x-3 text-xs text-gray-400">
+                    <i class="fa-solid fa-shield-halved text-red-500 mt-0.5"></i>
+                    <span>Şifre gerekmez. Girdiğin adrese <strong class="text-white">Selçuk</strong> tarafından doğrulama maili gönderilecektir.</span>
+                </div>
+
+                <button onclick="sendVerificationEmail()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm py-3 rounded-xl transition shadow-lg shadow-red-600/25 flex items-center justify-center space-x-2 active:scale-[0.99]">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Doğrulama Maili Gönder</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ADIM 2: SELÇUK TARAFINDAN GELEN DOĞRULAMA MAİLİ EKRANI -->
+        <div id="auth-step-inbox" class="hidden bg-[#141414] border border-yt-border w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Mail Uygulaması Üst Çubuğu -->
+            <div class="px-5 py-3.5 bg-[#1b1b1b] border-b border-yt-border flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span class="text-xs font-bold text-gray-300 ml-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-inbox text-red-500"></i> Gelen Kutusu (1 Yeni İleti)
+                    </span>
+                </div>
+                <button onclick="backToEmailStep()" class="text-xs text-gray-400 hover:text-white px-2.5 py-1 rounded-lg bg-yt-hover transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Maili Değiştir
+                </button>
+            </div>
+
+            <!-- Mail İçeriği -->
+            <div class="p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-yt-border pb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center font-black text-base text-white shadow-md">
+                            S
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-white text-sm">Selçuk</span>
+                                <span class="text-[10px] bg-red-600/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-semibold">Yönetici</span>
+                            </div>
+                            <div class="text-xs text-gray-400">selcuk@seltube.app &rarr; <span id="inbox-target-email" class="text-gray-200 font-medium">kullanici@mail.com</span></div>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-gray-500">Az önce</span>
+                </div>
+
+                <div class="bg-[#0f0f0f] border border-yt-border rounded-2xl p-5 space-y-4">
+                    <h3 class="text-base font-bold text-white">SelTube Hesabını Doğrula</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        Selam! Ben <strong class="text-red-400">Selçuk</strong>. SelTube Premium oturumunu açmak için e-posta adresini doğrulaman yeterli. Aşağıdaki butona bastığın an hesabın onaylanacak ve otomatik olarak kurulum ekranına geçeceksin.
+                    </p>
+
+                    <div class="pt-2 pb-1 flex justify-center">
+                        <button onclick="verifyAccountClick()" class="pulse-glow bg-red-600 hover:bg-red-500 text-white font-bold text-sm px-7 py-3.5 rounded-xl transition shadow-lg shadow-red-600/40 flex items-center space-x-2.5 active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-circle-check text-base"></i>
+                            <span>Hesabı Doğrula</span>
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-gray-500 text-center">
+                        Bu doğrulama bağlantısı tek kullanımlıktır ve senin için özel oluşturuldu.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADIM 3: "OTURUMUNUZ BAŞARIYLA AÇILMIŞTIR" DOĞRULAMA SAYFASI -->
+        <div id="auth-step-verified-page" class="hidden fixed inset-0 bg-[#0a0a0a] z-[110] flex flex-col items-center justify-center p-6 text-center">
+            <div class="max-w-md w-full bg-yt-card border border-green-500/30 rounded-3xl p-8 shadow-2xl space-y-5">
+                <div class="w-20 h-20 rounded-full bg-green-500/15 border-2 border-green-500 text-green-400 flex items-center justify-center mx-auto text-4xl shadow-lg shadow-green-500/20">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div class="space-y-2">
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 px-3 py-1 rounded-full">E-Posta Onaylandı</span>
+                    <h2 class="text-2xl font-black text-white pt-1">Oturumunuz başarıyla açılmıştır</h2>
+                    <p id="verified-subtext" class="text-sm text-gray-400">
+                        Hesap doğrulandı, otomatik olarak hesap kurulumuna geçiliyor...
+                    </p>
+                </div>
+                <div class="w-full bg-yt-hover h-1.5 rounded-full overflow-hidden">
+                    <div id="verified-progress-bar" class="bg-green-500 h-full w-0 transition-all duration-[1800ms] ease-out"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADIM 4: HESAP KURULUMU (SADECE KULLANICI ADI, ŞİFRE YOK) -->
+        <div id="auth-step-setup" class="hidden bg-yt-card border border-yt-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-yt-border bg-yt-black/50 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-user-pen text-red-500"></i>
+                    <h2 class="text-base font-bold">Hesap Kurulumu</h2>
+                </div>
+                <span class="text-[11px] text-gray-400 bg-yt-hover px-2.5 py-1 rounded-full">Son Adım</span>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="bg-[#121212] border border-yt-border p-3 rounded-xl flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-red-600/20 border border-red-500/30 text-red-400 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <div class="text-[11px] text-gray-400">Doğrulanmış E-Posta</div>
+                        <div id="setup-email-display" class="text-xs font-bold text-white truncate">ornek@mail.com</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="setup-username-input" class="block text-xs font-bold text-gray-200">Kullanıcı Adın</label>
+                    <div class="flex items-center bg-[#121212] border border-yt-border focus-within:border-red-600 rounded-xl px-3.5 py-2.5 transition">
+                        <i class="fa-solid fa-user text-gray-500 mr-2.5 text-sm"></i>
+                        <input type="text" id="setup-username-input" placeholder="Örn: SelimYT1311" maxlength="24" class="bg-transparent w-full text-sm text-white focus:outline-none placeholder-gray-600">
+                    </div>
+                    <p id="username-error-msg" class="text-xs text-red-500 hidden">Lütfen en az 2 karakterlik bir kullanıcı adı girin.</p>
+                    <p class="text-[11px] text-gray-500">Şifre oluşturmana gerek yok. Profil resmini istersen daha sonra ekleyebilirsin.</p>
+                </div>
+
+                <button onclick="completeAccountSetup()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-3 rounded-xl transition shadow-lg shadow-red-600/30 flex items-center justify-center space-x-2 active:scale-[0.99]">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span>Kurulumu Tamamla ve Siteye Gir</span>
+                </button>
+            </div>
+        </div>
+
     </div>
 
     <!-- DAHİLİ YOUTUBE VIDEO OYNATICI MODAL -->
@@ -167,7 +348,7 @@
             </div>
         </div>
         <div id="console-logs" class="p-3 h-36 overflow-y-auto font-mono text-xs space-y-1 text-gray-300 bg-black/50">
-            <div class="text-red-400">[SYSTEM] Oturum açma kaldırıldı, sade mod aktif.</div>
+            <div class="text-green-400">[SYSTEM] E-posta doğrulama & hesap geçiş sistemi hazır.</div>
         </div>
     </div>
 
@@ -255,11 +436,293 @@
     <script>
         const YT_API_KEY = "AIzaSyCue9_7JYUbgBJ18GE58vRnQKP8A_W42ec";
         let currentLoadedVideos = [];
+        let pendingEmail = "";
 
+        // HESAP YÖNETİMİ (localStorage)
+        const STORAGE_ACCOUNTS_KEY = "seltube_accounts_v1";
+        const STORAGE_ACTIVE_EMAIL_KEY = "seltube_active_email_v1";
+
+        function getSavedAccounts() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveAccountsList(list) {
+            localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(list));
+        }
+
+        function getActiveAccount() {
+            const activeEmail = localStorage.getItem(STORAGE_ACTIVE_EMAIL_KEY);
+            if (!activeEmail) return null;
+            const accounts = getSavedAccounts();
+            return accounts.find(acc => acc.email.toLowerCase() === activeEmail.toLowerCase()) || null;
+        }
+
+        function setActiveAccount(email) {
+            if (email) {
+                localStorage.setItem(STORAGE_ACTIVE_EMAIL_KEY, email);
+            } else {
+                localStorage.removeItem(STORAGE_ACTIVE_EMAIL_KEY);
+            }
+            renderHeaderAuthUI();
+        }
+
+        function renderHeaderAuthUI() {
+            const container = document.getElementById('header-auth-area');
+            const activeUser = getActiveAccount();
+            const allAccounts = getSavedAccounts();
+
+            if (!activeUser) {
+                container.innerHTML = `
+                    <button onclick="openAuthModal()" class="flex items-center space-x-2 bg-yt-card hover:bg-yt-hover border border-red-600/50 text-white text-xs font-bold px-3.5 py-2 rounded-full transition shadow-sm active:scale-95">
+                        <i class="fa-solid fa-envelope text-red-500"></i>
+                        <span>${allAccounts.length > 0 ? 'Giriş / Hesap Seç' : 'Mail ile Giriş'}</span>
+                    </button>
+                `;
+                return;
+            }
+
+            const initial = activeUser.username.charAt(0).toUpperCase();
+            container.innerHTML = `
+                <button onclick="toggleAccountDropdown()" class="flex items-center space-x-2 bg-yt-card hover:bg-yt-hover border border-yt-border px-2.5 py-1.5 rounded-full transition">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-black text-xs flex items-center justify-center shadow">
+                        ${initial}
+                    </div>
+                    <span class="text-xs font-bold text-white hidden sm:inline max-w-[110px] truncate">${activeUser.username}</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-gray-400"></i>
+                </button>
+
+                <!-- HESAP MENÜSÜ & HESAP DEĞİŞTİRME -->
+                <div id="account-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-yt-card border border-yt-border rounded-2xl shadow-2xl overflow-hidden z-50">
+                    <div class="p-3.5 bg-yt-black/60 border-b border-yt-border flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-black text-base flex items-center justify-center shrink-0">
+                            ${initial}
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="text-sm font-bold text-white truncate">${activeUser.username}</div>
+                            <div class="text-[11px] text-gray-400 truncate">${activeUser.email}</div>
+                        </div>
+                    </div>
+
+                    <div class="p-2 space-y-1">
+                        <button onclick="openAuthModal(); closeAccountDropdown();" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl hover:bg-yt-hover text-xs text-gray-200 transition text-left">
+                            <i class="fa-solid fa-repeat text-blue-400 w-4 text-center"></i>
+                            <span>Hesap Değiştir / Başka Mail Ekle</span>
+                        </button>
+                        <button onclick="logoutAccount()" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl hover:bg-red-600/15 text-xs text-red-400 transition text-left">
+                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                            <span>Oturumu Kapat</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAccountDropdown() {
+            const dropdown = document.getElementById('account-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+
+        function closeAccountDropdown() {
+            const dropdown = document.getElementById('account-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const authArea = document.getElementById('header-auth-area');
+            if (authArea && !authArea.contains(e.target)) {
+                closeAccountDropdown();
+            }
+        });
+
+        function openAuthModal() {
+            const overlay = document.getElementById('auth-overlay');
+            showAuthStep('auth-step-email');
+            renderSavedAccountsInModal();
+            document.getElementById('email-error-msg').classList.add('hidden');
+            overlay.classList.remove('hidden');
+            logToConsole("INFO", "E-posta ile giriş ekranı açıldı.");
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-overlay').classList.add('hidden');
+        }
+
+        function showAuthStep(stepId) {
+            ['auth-step-email', 'auth-step-inbox', 'auth-step-verified-page', 'auth-step-setup'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(stepId).classList.remove('hidden');
+        }
+
+        function renderSavedAccountsInModal() {
+            const accounts = getSavedAccounts();
+            const section = document.getElementById('saved-accounts-section');
+            const list = document.getElementById('saved-accounts-list');
+
+            if (accounts.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            list.innerHTML = "";
+            const activeUser = getActiveAccount();
+
+            accounts.forEach(acc => {
+                const isCurrent = activeUser && activeUser.email.toLowerCase() === acc.email.toLowerCase();
+                const initial = acc.username.charAt(0).toUpperCase();
+                const btn = document.createElement('button');
+                btn.onclick = () => switchToExistingAccount(acc.email);
+                btn.className = `w-full flex items-center justify-between p-2.5 rounded-xl border transition text-left ${isCurrent ? 'bg-red-600/10 border-red-500/40' : 'bg-[#121212] border-yt-border hover:bg-yt-hover'}`;
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            ${initial}
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="text-xs font-bold text-white truncate">${acc.username}</div>
+                            <div class="text-[11px] text-gray-400 truncate">${acc.email}</div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] px-2 py-1 rounded-lg font-bold shrink-0 ${isCurrent ? 'bg-green-500/20 text-green-400' : 'bg-yt-hover text-gray-300'}">
+                        ${isCurrent ? 'Aktif' : 'Geçiş Yap'}
+                    </span>
+                `;
+                list.appendChild(btn);
+            });
+        }
+
+        function switchToExistingAccount(email) {
+            const accounts = getSavedAccounts();
+            const found = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+            if (!found) return;
+
+            setActiveAccount(found.email);
+            closeAuthModal();
+            logToConsole("SUCCESS", `Kayıtlı hesaba geçildi: ${found.username} (${found.email})`);
+        }
+
+        function sendVerificationEmail() {
+            const input = document.getElementById('login-email-input');
+            const err = document.getElementById('email-error-msg');
+            const email = input.value.trim();
+
+            if (!email || !email.includes('@') || !email.includes('.')) {
+                err.classList.remove('hidden');
+                return;
+            }
+
+            err.classList.add('hidden');
+            pendingEmail = email;
+            document.getElementById('inbox-target-email').innerText = email;
+            showAuthStep('auth-step-inbox');
+            logToConsole("INFO", `Selçuk tarafından ${email} adresine doğrulama maili gönderildi.`);
+        }
+
+        function backToEmailStep() {
+            showAuthStep('auth-step-email');
+        }
+
+        function verifyAccountClick() {
+            const accounts = getSavedAccounts();
+            const existingAccount = accounts.find(acc => acc.email.toLowerCase() === pendingEmail.toLowerCase());
+
+            const subtext = document.getElementById('verified-subtext');
+            const progressBar = document.getElementById('verified-progress-bar');
+
+            if (existingAccount) {
+                subtext.innerText = `Hoş geldin ${existingAccount.username}! Mevcut hesabına yönlendiriliyorsun...`;
+            } else {
+                subtext.innerText = "Hesap doğrulandı, otomatik olarak hesap kurulumuna geçiliyor...";
+            }
+
+            progressBar.style.width = "0%";
+            showAuthStep('auth-step-verified-page');
+            logToConsole("SUCCESS", `Oturum doğrulandı: ${pendingEmail}`);
+
+            setTimeout(() => {
+                progressBar.style.width = "100%";
+            }, 50);
+
+            setTimeout(() => {
+                if (existingAccount) {
+                    setActiveAccount(existingAccount.email);
+                    closeAuthModal();
+                    logToConsole("SUCCESS", `Mevcut hesaba otomatik giriş yapıldı: ${existingAccount.username}`);
+                } else {
+                    document.getElementById('setup-email-display').innerText = pendingEmail;
+                    document.getElementById('setup-username-input').value = "";
+                    document.getElementById('username-error-msg').classList.add('hidden');
+                    showAuthStep('auth-step-setup');
+                    logToConsole("INFO", "Otomatik olarak hesap kurulumu ekranına geçildi.");
+                }
+            }, 1900);
+        }
+
+        function completeAccountSetup() {
+            const usernameInput = document.getElementById('setup-username-input');
+            const err = document.getElementById('username-error-msg');
+            const username = usernameInput.value.trim();
+
+            if (username.length < 2) {
+                err.classList.remove('hidden');
+                return;
+            }
+
+            err.classList.add('hidden');
+            const accounts = getSavedAccounts();
+            const newAccount = {
+                email: pendingEmail,
+                username: username,
+                createdAt: new Date().toISOString()
+            };
+
+            const filtered = accounts.filter(a => a.email.toLowerCase() !== pendingEmail.toLowerCase());
+            filtered.push(newAccount);
+            saveAccountsList(filtered);
+            setActiveAccount(newAccount.email);
+
+            closeAuthModal();
+            logToConsole("SUCCESS", `Hesap kurulumu tamamlandı! Kullanıcı adı: ${username}`);
+        }
+
+        function logoutAccount() {
+            const current = getActiveAccount();
+            setActiveAccount(null);
+            logToConsole("WARN", `Oturum kapatıldı: ${current ? current.username : ''}`);
+        }
+
+        document.getElementById('login-email-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendVerificationEmail();
+        });
+
+        document.getElementById('setup-username-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') completeAccountSetup();
+        });
+
+        // SAYFA YÜKLENİNCE BAŞLAT
         window.addEventListener('load', () => {
+            renderHeaderAuthUI();
             detectSystemSpecs();
             fetchYouTubeVideos('Trendler');
+
+            // Eğer hiç aktif oturum yoksa siteye girildiğinde mail giriş/kurulum ekranını otomatik aç
+            if (!getActiveAccount()) {
+                openAuthModal();
+            }
         });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main-content');
+            sidebar.classList.toggle('-translate-x-full');
+            main.classList.toggle('ml-64');
+            main.classList.toggle('ml-0');
+        }
 
         function timeAgo(dateString) {
             const date = new Date(dateString);
