@@ -1,1014 +1,1278 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark" id="html-root">
+<html lang="tr" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SelTube Premium</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SelTube Premium - Video, Müzik, Shorts ve Canlı Yayın</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        yt: {
-                            black: '#0f0f0f',
-                            sidebar: '#0f0f0f',
-                            card: '#181818',
-                            hover: '#272727',
-                            border: '#2a2a2a',
-                            red: '#ff0000'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Roboto', sans-serif; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f0f0f; }
-        ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555555; }
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
-            50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #181818;
+            --bg-tertiary: #272727;
+            --accent-red: #ff0000;
+            --accent-blue: #3ea6ff;
         }
-        .pulse-glow { animation: pulseGlow 2s infinite; }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-primary);
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        /* Özel Kaydırma Çubukları */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #303030;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #505050;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasyonlar */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
+            50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.7); }
+        }
+        .premium-glow {
+            animation: pulseGlow 3s infinite;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
     </style>
 </head>
-<body class="bg-yt-black text-white min-h-screen flex flex-col justify-between selection:bg-red-600 selection:text-white transition-colors duration-300 relative" id="body-theme">
+<body class="bg-[#0f0f0f] text-white min-h-screen flex flex-col selection:bg-red-600 selection:text-white">
 
-    <!-- HEADER -->
-    <header class="fixed top-0 left-0 right-0 h-14 bg-yt-black/90 backdrop-blur-md border-b border-yt-border px-4 flex items-center justify-between z-50">
-        <div class="flex items-center space-x-4">
-            <button id="menu-toggle" onclick="toggleSidebar()" class="p-2 hover:bg-yt-hover rounded-full transition text-gray-300 active:scale-95">
-                <i class="fa-solid fa-bars text-lg"></i>
+    <!-- ===================================================================== -->
+    <!-- 1. ÜST NAVİGASYON ÇUBUĞU (HEADER)                                     -->
+    <!-- ===================================================================== -->
+    <header class="fixed top-0 left-0 right-0 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-[#272727] px-3 sm:px-5 flex items-center justify-between z-50">
+        
+        <!-- Sol Bölüm: Menü Butonu + SelTube Premium Logosu -->
+        <div class="flex items-center space-x-2 sm:space-x-4">
+            <button onclick="toggleSidebar()" class="w-10 h-10 rounded-full hover:bg-[#272727] active:bg-[#333333] flex items-center justify-center transition text-gray-200" title="Menü">
+                <i class="fa-solid fa-bars text-base"></i>
             </button>
-            <a href="#" onclick="location.reload();" class="flex items-center space-x-2 cursor-pointer group">
-                <div class="bg-gradient-to-tr from-red-700 to-red-500 text-white p-2 rounded-xl flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition">
-                    <i class="fa-solid fa-play text-xs"></i>
+            
+            <a href="#" onclick="resetToHome(event)" class="flex items-center space-x-2.5 select-none group">
+                <div class="bg-gradient-to-tr from-red-700 via-red-600 to-red-500 text-white w-8 h-8 rounded-xl flex items-center justify-center premium-glow group-hover:scale-105 transition">
+                    <i class="fa-solid fa-play text-xs ml-0.5"></i>
                 </div>
-                <span class="text-xl font-black tracking-tight">SelTube <span class="text-[10px] bg-red-600/20 text-red-500 border border-red-500/30 px-1.5 py-0.5 rounded-md font-bold ml-0.5 shadow-sm">PREMIUM</span></span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg sm:text-xl font-black tracking-tight text-white">SelTube</span>
+                    <span class="text-[10px] bg-red-600/20 border border-red-500/40 text-red-400 px-1.5 py-0.5 rounded-md font-extrabold tracking-wider">PREMIUM</span>
+                </div>
             </a>
         </div>
 
-        <div class="flex items-center flex-1 max-w-2xl mx-4">
-            <div class="flex items-center w-full bg-[#121212] border border-yt-border rounded-l-full px-4 py-2 focus-within:border-red-600 transition shadow-inner">
-                <i class="fa-solid fa-magnifying-glass text-gray-400 mr-3 text-sm"></i>
-                <input type="text" id="search-input" placeholder="SelTube'da ara..." class="bg-transparent w-full focus:outline-none text-sm text-white placeholder-gray-500">
+        <!-- Orta Bölüm: Masaüstü Arama Motoru + Sesli Arama Butonu -->
+        <div class="hidden md:flex items-center flex-1 max-w-2xl mx-6 gap-2">
+            <div class="flex w-full bg-[#121212] border border-[#2a2a2a] focus-within:border-[#3ea6ff] rounded-full overflow-hidden shadow-inner">
+                <div class="pl-4 flex items-center text-gray-500">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </div>
+                <input type="text" id="search-input" onkeypress="handleSearchEnter(event)" placeholder="SelTube'da video, müzik veya kanal ara..." class="w-full bg-transparent px-3 py-2 text-sm text-white placeholder-gray-400 outline-none">
+                <button id="clear-search-btn" onclick="clearSearchInput()" class="hidden px-2 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                <button onclick="executeSearch()" class="bg-[#222222] hover:bg-[#303030] border-l border-[#2a2a2a] px-6 py-2 text-gray-200 transition flex items-center justify-center" title="Ara">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </button>
             </div>
-            <button id="search-btn" onclick="performSearch()" class="bg-yt-card border border-l-0 border-yt-border px-6 py-2.5 rounded-r-full hover:bg-yt-hover transition text-gray-300 active:bg-yt-border">
+            <button onclick="openVoiceSearch()" class="w-10 h-10 rounded-full bg-[#181818] hover:bg-[#272727] border border-[#2a2a2a] flex items-center justify-center text-gray-200 shrink-0 transition" title="Sesle Arama Yap">
+                <i class="fa-solid fa-microphone text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Sağ Bölüm: Mobil Arama, Bildirimler ve Oturum Aç / Profil -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+            <!-- Mobil Arama Açma Butonu -->
+            <button onclick="toggleMobileSearch()" class="md:hidden w-9 h-9 rounded-full hover:bg-[#272727] flex items-center justify-center text-gray-200">
                 <i class="fa-solid fa-magnifying-glass text-sm"></i>
             </button>
-        </div>
 
-        <div class="flex items-center space-x-2 sm:space-x-3">
-            <a href="https://selim8212.github.io/license.pdf" target="_blank" class="hidden md:flex items-center space-x-1.5 bg-yt-card hover:bg-yt-hover border border-yt-border hover:border-red-600/50 text-gray-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-full transition shadow-sm">
-                <i class="fa-solid fa-file-contract text-red-500"></i>
-                <span>Lisans</span>
-            </a>
-            <a href="SelTube-1.0.apk" download class="hidden sm:flex items-center space-x-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-full transition shadow-md hover:shadow-red-600/20 active:scale-95">
-                <i class="fa-solid fa-download"></i>
-                <span>APK İndir</span>
-            </a>
-            <button onclick="openSettingsModal()" class="p-2 hover:bg-yt-hover rounded-full transition text-gray-300 active:scale-90" title="Ayarlar">
-                <i class="fa-solid fa-gear text-lg"></i>
+            <!-- Mini Oynatıcı Geri Yükleme Butonu (Gizli Başlar) -->
+            <button id="restore-miniplayer-btn" onclick="restoreMiniPlayer()" class="hidden items-center gap-1.5 bg-red-600/20 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-full transition">
+                <i class="fa-solid fa-up-right-from-square text-[11px]"></i>
+                <span class="hidden sm:inline">Oynatıcıyı Aç</span>
             </button>
 
-            <!-- KULLANICI / GİRİŞ ALANI -->
-            <div id="header-auth-area" class="relative">
-                <!-- JS ile doldurulacak -->
+            <!-- Bildirim Çanı -->
+            <div class="relative">
+                <button onclick="toggleNotifications()" class="w-9 h-9 rounded-full hover:bg-[#272727] flex items-center justify-center text-gray-200 transition relative">
+                    <i class="fa-regular fa-bell text-base"></i>
+                    <span id="notif-dot" class="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-red-600"></span>
+                </button>
+                <!-- Bildirim Açılır Menüsü -->
+                <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-[#1c1c1c] border border-[#2f2f2f] rounded-2xl shadow-2xl overflow-hidden z-50 animate-slide-up">
+                    <div class="px-4 py-3 border-b border-[#2a2a2a] flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">Bildirimler</span>
+                        <button onclick="markNotificationsRead()" class="text-[11px] text-[#3ea6ff] hover:underline">Tümünü okundu say</button>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto divide-y divide-[#262626]" id="notif-list">
+                        <div class="p-3.5 hover:bg-[#252525] transition flex gap-3">
+                            <div class="w-8 h-8 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-crown text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-200 font-medium">SelTube Premium aktif edildi! Reklamsız izlemenin tadını çıkar.</p>
+                                <span class="text-[10px] text-gray-500">Az önce</span>
+                            </div>
+                        </div>
+                        <div class="p-3.5 hover:bg-[#252525] transition flex gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-shield-check text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-200 font-medium">E-posta ile şifresiz güvenli giriş sistemi hazır.</p>
+                                <span class="text-[10px] text-gray-500">Bugün</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <!-- Giriş Yapılmışsa Görünecek Kullanıcı Profili -->
+            <div id="user-profile-box" class="hidden items-center gap-2 bg-[#181818] border border-[#2a2a2a] hover:border-[#3f3f3f] pl-2 pr-1.5 py-1 rounded-full transition">
+                <button onclick="openProfileModal()" class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 text-white text-xs font-black flex items-center justify-center shadow" id="user-avatar-letter">S</div>
+                    <span id="user-display" class="text-xs font-bold text-gray-200 max-w-[90px] sm:max-w-[120px] truncate"></span>
+                </button>
+                <button onclick="logout()" title="Oturumu Kapat" class="w-6 h-6 rounded-full hover:bg-red-600/20 text-gray-400 hover:text-red-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                </button>
+            </div>
+
+            <!-- Giriş Yapılmamışsa Görünecek Sağ Üst Oturum Aç Logosu ve Butonu -->
+            <button id="auth-btn" onclick="openAuthModal()" class="flex items-center gap-2 border border-[#3ea6ff]/50 text-[#3ea6ff] hover:bg-[#3ea6ff]/15 active:scale-95 text-xs font-bold px-3.5 py-1.5 rounded-full transition">
+                <i class="fa-regular fa-circle-user text-base"></i>
+                <span>Oturum Aç</span>
+            </button>
         </div>
     </header>
 
-    <!-- CONTAINER -->
+    <!-- MOBİL ARAMA BARI -->
+    <div id="mobile-search-bar" class="hidden fixed top-14 left-0 right-0 bg-[#181818] border-b border-[#272727] p-3 z-40 md:hidden animate-slide-up">
+        <div class="flex w-full bg-[#121212] border border-[#2a2a2a] focus-within:border-[#3ea6ff] rounded-full overflow-hidden">
+            <input type="text" id="mobile-search-input" onkeypress="handleMobileSearchEnter(event)" placeholder="SelTube'da ara..." class="w-full bg-transparent px-4 py-2 text-sm text-white outline-none">
+            <button onclick="executeMobileSearch()" class="bg-[#252525] px-5 text-gray-200">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ANA GÖVDE (SOL MENÜ + İÇERİK AKIŞI)                                -->
+    <!-- ===================================================================== -->
     <div class="flex pt-14 flex-1">
-        <!-- SIDEBAR -->
-        <aside id="sidebar" class="w-64 bg-yt-sidebar h-[calc(100vh-3.5rem)] fixed left-0 top-14 p-3 overflow-y-auto border-r border-yt-border z-40 transition-transform duration-300">
-            <div class="space-y-1">
-                <button onclick="loadCategory('Trendler')" class="w-full flex items-center space-x-5 px-3 py-2.5 rounded-xl bg-yt-hover text-white font-medium text-sm transition text-left hover:bg-yt-border">
-                    <i class="fa-solid fa-house w-5 text-center text-red-500"></i>
-                    <span>Ana Sayfa</span>
-                </button>
-                <button onclick="loadCategory('Keşfet')" class="w-full flex items-center space-x-5 px-3 py-2.5 rounded-xl hover:bg-yt-hover text-gray-300 hover:text-white font-medium text-sm transition text-left">
-                    <i class="fa-solid fa-compass w-5 text-center text-orange-500"></i>
-                    <span>Keşfet</span>
-                </button>
-                <button onclick="loadCategory('Müzik')" class="w-full flex items-center space-x-5 px-3 py-2.5 rounded-xl hover:bg-yt-hover text-gray-300 hover:text-white font-medium text-sm transition text-left">
-                    <i class="fa-solid fa-music w-5 text-center text-blue-400"></i>
-                    <span>Müzik</span>
-                </button>
-                <button onclick="loadCategory('Oyun')" class="w-full flex items-center space-x-5 px-3 py-2.5 rounded-xl hover:bg-yt-hover text-gray-300 hover:text-white font-medium text-sm transition text-left">
-                    <i class="fa-solid fa-gamepad w-5 text-center text-green-400"></i>
-                    <span>Oyun</span>
-                </button>
+        
+        <!-- SOL AÇILIR/KAPANIR MENÜ (SIDEBAR) -->
+        <aside id="sidebar" class="fixed top-14 bottom-0 left-0 w-60 bg-[#0f0f0f] border-r border-[#242424] p-3 space-y-1 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
+            
+            <!-- Ana Bölümler -->
+            <button onclick="loadCategory('trendler', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl bg-[#272727] text-white text-sm font-medium transition">
+                <i class="fa-solid fa-house w-5 text-center text-red-500"></i>
+                <span>Ana Sayfa</span>
+            </button>
+            <button onclick="loadShortsSection(this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-bolt w-5 text-center text-red-500"></i>
+                <span>SelTube Shorts</span>
+            </button>
+            <button onclick="showSubscriptionsFeed(this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                <span>Abonelikler</span>
+            </button>
+
+            <div class="border-t border-[#242424] my-2.5"></div>
+            <p class="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-500">Kitaplığın</p>
+
+            <button onclick="showSavedVideos('history', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                <span>İzleme Geçmişi</span>
+            </button>
+            <button onclick="showSavedVideos('watchlater', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-regular fa-clock w-5 text-center"></i>
+                <span>Daha Sonra İzle</span>
+            </button>
+            <button onclick="showSavedVideos('liked', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-thumbs-up w-5 text-center"></i>
+                <span>Beğenilen Videolar</span>
+            </button>
+
+            <div class="border-t border-[#242424] my-2.5"></div>
+            <p class="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-500">Keşfet</p>
+
+            <button onclick="loadCategory('türkiye popüler müzikler 2026', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-music w-5 text-center"></i>
+                <span>Müzik</span>
+            </button>
+            <button onclick="loadCategory('oyun videoları türkçe', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-gamepad w-5 text-center"></i>
+                <span>Oyun</span>
+            </button>
+            <button onclick="loadCategory('teknoloji inceleme türkçe', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-microchip w-5 text-center"></i>
+                <span>Teknoloji</span>
+            </button>
+            <button onclick="loadCategory('spor özetleri goller', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-trophy w-5 text-center"></i>
+                <span>Spor</span>
+            </button>
+            <button onclick="loadCategory('canlı yayın haber', this)" class="nav-item w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-sm font-medium transition">
+                <i class="fa-solid fa-tower-broadcast w-5 text-center text-red-500"></i>
+                <span>Canlı Yayınlar</span>
+            </button>
+
+            <div class="border-t border-[#242424] my-2.5"></div>
+
+            <!-- Abone Olunan Kanallar Dinamik Listesi -->
+            <div id="sidebar-subs-container" class="hidden space-y-1">
+                <p class="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-500">Abone Olunanlar</p>
+                <div id="sidebar-subs-list" class="space-y-1"></div>
+                <div class="border-t border-[#242424] my-2.5"></div>
+            </div>
+
+            <!-- Premium Rozet Kartı -->
+            <div class="p-3 bg-gradient-to-br from-[#1d1d1d] to-[#141414] rounded-2xl border border-[#2c2c2c]">
+                <div class="flex items-center gap-2 text-xs font-black text-white">
+                    <i class="fa-solid fa-crown text-yellow-400"></i>
+                    <span>SelTube Premium</span>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">
+                    Reklamsız oynatma, arka planda dinleme ve 1080p HD kalite aktif.
+                </p>
             </div>
         </aside>
 
-        <!-- İÇERİK ALANI -->
-        <main id="main-content" class="flex-1 ml-64 p-6 transition-all duration-300">
-            <div class="flex items-center justify-between mb-6">
-                <h1 id="section-title" class="text-xl font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-sparkles text-red-500"></i>
-                    Öne Çıkan İçerikler
-                </h1>
+        <!-- MOBİL SIDEBAR KARARTMA -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 z-20 hidden lg:hidden"></div>
+
+        <!-- ANA VİDEO AKIŞ ALANI -->
+        <main class="flex-1 lg:ml-60 p-4 sm:p-6 max-w-[1700px] mx-auto w-full">
+            
+            <!-- Üst Hızlı Filtre Çipleri -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-2" id="category-chips">
+                <button onclick="selectChip(this, 'trendler')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-bold whitespace-nowrap transition">Tümü</button>
+                <button onclick="selectChip(this, 'gta san andreas mods')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">GTA San Andreas</button>
+                <button onclick="selectChip(this, 'minecraft 1.20.1 modpack')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Minecraft</button>
+                <button onclick="selectChip(this, 'brawl stars türkçe')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Brawl Stars</button>
+                <button onclick="selectChip(this, 'komik videolar türkiye')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Eğlence</button>
+                <button onclick="selectChip(this, 'yeni çıkan şarkılar 2026')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Yeni Müzikler</button>
+                <button onclick="selectChip(this, 'android custom rom')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Android & Teknoloji</button>
+                <button onclick="selectChip(this, 'uzay ve bilim belgeseli')" class="chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition">Bilim</button>
             </div>
-            <!-- Video Grid -->
-            <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <!-- Videolar Buraya Gelecek -->
+
+            <!-- Başlık & Kontroller -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <h1 id="section-title" class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-red-500"></i> Öne Çıkan İçerikler
+                </h1>
+                <div class="flex items-center gap-3">
+                    <span id="video-count-badge" class="text-xs text-gray-400 font-medium"></span>
+                    <button onclick="refreshCurrentFeed()" class="text-xs bg-[#1c1c1c] hover:bg-[#2a2a2a] border border-[#2f2f2f] px-3 py-1.5 rounded-lg text-gray-300 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-rotate-right text-[11px]"></i>
+                        <span>Yenile</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Yükleniyor İskelet / Spinner -->
+            <div id="loading-spinner" class="hidden py-24 flex flex-col items-center justify-center space-y-3">
+                <div class="w-11 h-11 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-xs text-gray-400 font-medium">SelTube içerikleri hazırlanıyor...</p>
+            </div>
+
+            <!-- VİDEO KARTLARI IZGARASI -->
+            <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Videolar dinamik yüklenecek -->
             </div>
         </main>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- E-POSTA İLE GİRİŞ, SELÇUK DOĞRULAMA MAİLİ & HESAP KURULUM SİSTEMİ     -->
+    <!-- 3. TAM EKRAN VİDEO OYNATICI VE ETKİLEŞİM MODALI                       -->
     <!-- ===================================================================== -->
-    <div id="auth-overlay" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
-        
-        <!-- ADIM 1: MAİL GİRİŞİ VE KAYITLI HESAPLARA GEÇİŞ -->
-        <div id="auth-step-email" class="bg-yt-card border border-yt-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transition-all">
-            <div class="px-6 py-4 border-b border-yt-border flex items-center justify-between bg-yt-black/50">
-                <div class="flex items-center space-x-2">
-                    <div class="bg-red-600 text-white p-1.5 rounded-lg">
-                        <i class="fa-solid fa-envelope text-xs"></i>
-                    </div>
-                    <h2 class="text-base font-bold">SelTube Hesap Girişi</h2>
+    <div id="player-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[90] hidden items-start justify-center p-2 sm:p-5 overflow-y-auto">
+        <div id="player-container" class="bg-[#141414] border border-[#2a2a2a] w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl my-auto transition-all duration-300">
+            
+            <!-- Oynatıcı Üst Kontrol Çubuğu -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-[#1a1a1a] border-b border-[#272727]">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
+                    <span class="text-xs font-bold text-gray-200">SelTube HD Oynatıcı</span>
                 </div>
-                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-yt-hover transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheaterMode()" title="Sinema Modu" class="px-2.5 py-1 rounded-lg bg-[#272727] hover:bg-[#363636] text-gray-300 text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-tv"></i>
+                        <span class="hidden sm:inline">Sinema Modu</span>
+                    </button>
+                    <button onclick="minimizeToMiniPlayer()" title="Mini Oynatıcıya Küçült" class="px-2.5 py-1 rounded-lg bg-[#272727] hover:bg-[#363636] text-gray-300 text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-compress"></i>
+                        <span class="hidden sm:inline">Küçült</span>
+                    </button>
+                    <button onclick="closePlayer()" title="Kapat" class="w-8 h-8 rounded-full bg-[#272727] hover:bg-red-600 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="p-6 space-y-5">
-                <!-- KAYITLI HESAPLAR VARSA BURADA GÖRÜNÜR -->
-                <div id="saved-accounts-section" class="hidden space-y-2.5">
-                    <div class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between">
-                        <span>Kayıtlı Hesaplara Geç</span>
-                        <span class="text-[10px] text-red-400 font-normal">Tek tıkla oturum aç</span>
-                    </div>
-                    <div id="saved-accounts-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
-                        <!-- Kayıtlı hesaplar JS ile listelenecek -->
-                    </div>
-                    <div class="relative flex py-1 items-center">
-                        <div class="flex-grow border-t border-yt-border"></div>
-                        <span class="flex-shrink mx-3 text-[11px] text-gray-500">veya yeni mail ile giriş yap</span>
-                        <div class="flex-grow border-t border-yt-border"></div>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <label for="login-email-input" class="block text-xs font-semibold text-gray-300">E-Posta Adresin</label>
-                    <div class="flex items-center bg-[#121212] border border-yt-border focus-within:border-red-600 rounded-xl px-3.5 py-2.5 transition">
-                        <i class="fa-solid fa-at text-gray-500 mr-2.5 text-sm"></i>
-                        <input type="email" id="login-email-input" placeholder="ornek@gmail.com" class="bg-transparent w-full text-sm text-white focus:outline-none placeholder-gray-600">
-                    </div>
-                    <p id="email-error-msg" class="text-xs text-red-500 hidden">Lütfen geçerli bir e-posta adresi girin.</p>
-                </div>
-
-                <div class="bg-[#121212] border border-yt-border/80 rounded-xl p-3 flex items-start space-x-3 text-xs text-gray-400">
-                    <i class="fa-solid fa-shield-halved text-red-500 mt-0.5"></i>
-                    <span>Şifre gerekmez. Girdiğin adrese <strong class="text-white">Selçuk</strong> tarafından doğrulama maili gönderilecektir.</span>
-                </div>
-
-                <button onclick="sendVerificationEmail()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm py-3 rounded-xl transition shadow-lg shadow-red-600/25 flex items-center justify-center space-x-2 active:scale-[0.99]">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>Doğrulama Maili Gönder</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- ADIM 2: SELÇUK TARAFINDAN GELEN DOĞRULAMA MAİLİ EKRANI -->
-        <div id="auth-step-inbox" class="hidden bg-[#141414] border border-yt-border w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
-            <!-- Mail Uygulaması Üst Çubuğu -->
-            <div class="px-5 py-3.5 bg-[#1b1b1b] border-b border-yt-border flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
-                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
-                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                    <span class="text-xs font-bold text-gray-300 ml-2 flex items-center gap-1.5">
-                        <i class="fa-solid fa-inbox text-red-500"></i> Gelen Kutusu (1 Yeni İleti)
-                    </span>
-                </div>
-                <button onclick="backToEmailStep()" class="text-xs text-gray-400 hover:text-white px-2.5 py-1 rounded-lg bg-yt-hover transition">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Maili Değiştir
-                </button>
+            <!-- 16:9 YouTube Embed Alanı -->
+            <div class="relative w-full pt-[56.25%] bg-black">
+                <iframe id="yt-iframe" class="absolute inset-0 w-full h-full" src="" title="SelTube Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
 
-            <!-- Mail İçeriği -->
-            <div class="p-6 space-y-5">
-                <div class="flex items-center justify-between border-b border-yt-border pb-4">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center font-black text-base text-white shadow-md">
-                            S
-                        </div>
+            <!-- Video Detayları, Abone Ol ve Etkileşim Butonları -->
+            <div class="p-4 sm:p-6 space-y-4">
+                <h2 id="player-title" class="text-base sm:text-xl font-bold text-white leading-snug"></h2>
+                
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#262626]">
+                    <!-- Kanal Bilgisi & Abone Ol -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-zinc-700 flex items-center justify-center font-black text-base shadow" id="player-channel-icon">K</div>
                         <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="font-bold text-white text-sm">Selçuk</span>
-                                <span class="text-[10px] bg-red-600/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded font-semibold">Yönetici</span>
-                            </div>
-                            <div class="text-xs text-gray-400">selcuk@seltube.app &rarr; <span id="inbox-target-email" class="text-gray-200 font-medium">kullanici@mail.com</span></div>
+                            <p id="player-channel" class="text-sm font-bold text-white flex items-center gap-1.5"></p>
+                            <p id="player-date" class="text-xs text-gray-400"></p>
                         </div>
-                    </div>
-                    <span class="text-[11px] text-gray-500">Az önce</span>
-                </div>
-
-                <div class="bg-[#0f0f0f] border border-yt-border rounded-2xl p-5 space-y-4">
-                    <h3 class="text-base font-bold text-white">SelTube Hesabını Doğrula</h3>
-                    <p class="text-sm text-gray-300 leading-relaxed">
-                        Selam! Ben <strong class="text-red-400">Selçuk</strong>. SelTube Premium oturumunu açmak için e-posta adresini doğrulaman yeterli. Aşağıdaki butona bastığın an hesabın onaylanacak ve otomatik olarak kurulum ekranına geçeceksin.
-                    </p>
-
-                    <div class="pt-2 pb-1 flex justify-center">
-                        <button onclick="verifyAccountClick()" class="pulse-glow bg-red-600 hover:bg-red-500 text-white font-bold text-sm px-7 py-3.5 rounded-xl transition shadow-lg shadow-red-600/40 flex items-center space-x-2.5 active:scale-95 cursor-pointer">
-                            <i class="fa-solid fa-circle-check text-base"></i>
-                            <span>Hesabı Doğrula</span>
+                        <button id="subscribe-btn" onclick="toggleSubscribeChannel()" class="ml-2 bg-white hover:bg-gray-200 text-black text-xs font-bold px-4 py-2 rounded-full transition">
+                            Abone Ol
                         </button>
                     </div>
 
-                    <p class="text-[11px] text-gray-500 text-center">
-                        Bu doğrulama bağlantısı tek kullanımlıktır ve senin için özel oluşturuldu.
-                    </p>
+                    <!-- Beğen, Daha Sonra İzle, Paylaş -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="like-video-btn" onclick="toggleLikeCurrentVideo()" class="flex items-center gap-2 bg-[#262626] hover:bg-[#333333] text-white text-xs font-bold px-4 py-2 rounded-full transition">
+                            <i class="fa-regular fa-thumbs-up"></i>
+                            <span>Beğen</span>
+                        </button>
+                        <button id="watchlater-btn" onclick="toggleWatchLaterCurrentVideo()" class="flex items-center gap-2 bg-[#262626] hover:bg-[#333333] text-white text-xs font-bold px-4 py-2 rounded-full transition">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>Kaydet</span>
+                        </button>
+                        <button onclick="shareCurrentVideo()" class="flex items-center gap-2 bg-[#262626] hover:bg-[#333333] text-white text-xs font-bold px-4 py-2 rounded-full transition">
+                            <i class="fa-solid fa-share"></i>
+                            <span>Paylaş</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Açıklama Kutusu -->
+                <div class="bg-[#1e1e1e] hover:bg-[#242424] rounded-xl p-3.5 text-xs text-gray-300 leading-relaxed transition">
+                    <p class="font-bold text-white mb-1">Video Açıklaması</p>
+                    <p id="player-desc" class="whitespace-pre-line max-h-28 overflow-y-auto"></p>
+                </div>
+
+                <!-- Canlı Yorumlar Bölümü -->
+                <div class="pt-2 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white">Yorumlar (<span id="comment-count">0</span>)</h3>
+                    </div>
+
+                    <!-- Yorum Yazma Formu -->
+                    <div class="flex gap-3 items-center">
+                        <div class="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shrink-0" id="comment-user-avatar">S</div>
+                        <input type="text" id="comment-input" onkeypress="handleCommentEnter(event)" placeholder="SelTube topluluğuna bir yorum ekle..." class="flex-1 bg-transparent border-b border-[#333333] focus:border-white py-1.5 text-xs sm:text-sm text-white outline-none">
+                        <button onclick="postComment()" class="bg-[#3ea6ff] hover:bg-[#65b8ff] text-black font-bold text-xs px-4 py-1.5 rounded-full transition">
+                            Yorum Yap
+                        </button>
+                    </div>
+
+                    <!-- Yorum Listesi -->
+                    <div id="comments-list" class="space-y-3 max-h-56 overflow-y-auto pt-2">
+                        <!-- Yorumlar buraya eklenecek -->
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- ADIM 3: "OTURUMUNUZ BAŞARIYLA AÇILMIŞTIR" DOĞRULAMA SAYFASI -->
-        <div id="auth-step-verified-page" class="hidden fixed inset-0 bg-[#0a0a0a] z-[110] flex flex-col items-center justify-center p-6 text-center">
-            <div class="max-w-md w-full bg-yt-card border border-green-500/30 rounded-3xl p-8 shadow-2xl space-y-5">
-                <div class="w-20 h-20 rounded-full bg-green-500/15 border-2 border-green-500 text-green-400 flex items-center justify-center mx-auto text-4xl shadow-lg shadow-green-500/20">
-                    <i class="fa-solid fa-check"></i>
-                </div>
-                <div class="space-y-2">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 px-3 py-1 rounded-full">E-Posta Onaylandı</span>
-                    <h2 class="text-2xl font-black text-white pt-1">Oturumunuz başarıyla açılmıştır</h2>
-                    <p id="verified-subtext" class="text-sm text-gray-400">
-                        Hesap doğrulandı, otomatik olarak hesap kurulumuna geçiliyor...
-                    </p>
-                </div>
-                <div class="w-full bg-yt-hover h-1.5 rounded-full overflow-hidden">
-                    <div id="verified-progress-bar" class="bg-green-500 h-full w-0 transition-all duration-[1800ms] ease-out"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ADIM 4: HESAP KURULUMU (SADECE KULLANICI ADI, ŞİFRE YOK) -->
-        <div id="auth-step-setup" class="hidden bg-yt-card border border-yt-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-yt-border bg-yt-black/50 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-user-pen text-red-500"></i>
-                    <h2 class="text-base font-bold">Hesap Kurulumu</h2>
-                </div>
-                <span class="text-[11px] text-gray-400 bg-yt-hover px-2.5 py-1 rounded-full">Son Adım</span>
-            </div>
-
-            <div class="p-6 space-y-5">
-                <div class="bg-[#121212] border border-yt-border p-3 rounded-xl flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-full bg-red-600/20 border border-red-500/30 text-red-400 flex items-center justify-center font-bold text-sm">
-                        <i class="fa-solid fa-envelope-circle-check"></i>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="text-[11px] text-gray-400">Doğrulanmış E-Posta</div>
-                        <div id="setup-email-display" class="text-xs font-bold text-white truncate">ornek@mail.com</div>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <label for="setup-username-input" class="block text-xs font-bold text-gray-200">Kullanıcı Adın</label>
-                    <div class="flex items-center bg-[#121212] border border-yt-border focus-within:border-red-600 rounded-xl px-3.5 py-2.5 transition">
-                        <i class="fa-solid fa-user text-gray-500 mr-2.5 text-sm"></i>
-                        <input type="text" id="setup-username-input" placeholder="Örn: SelimYT1311" maxlength="24" class="bg-transparent w-full text-sm text-white focus:outline-none placeholder-gray-600">
-                    </div>
-                    <p id="username-error-msg" class="text-xs text-red-500 hidden">Lütfen en az 2 karakterlik bir kullanıcı adı girin.</p>
-                    <p class="text-[11px] text-gray-500">Şifre oluşturmana gerek yok. Profil resmini istersen daha sonra ekleyebilirsin.</p>
-                </div>
-
-                <button onclick="completeAccountSetup()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-3 rounded-xl transition shadow-lg shadow-red-600/30 flex items-center justify-center space-x-2 active:scale-[0.99]">
-                    <i class="fa-solid fa-rocket"></i>
-                    <span>Kurulumu Tamamla ve Siteye Gir</span>
+    <!-- ===================================================================== -->
+    <!-- 4. SAĞ ALT MİNİ OYNATICI (PICTURE-IN-PICTURE)                         -->
+    <!-- ===================================================================== -->
+    <div id="mini-player-box" class="hidden fixed bottom-4 right-4 w-72 sm:w-80 bg-[#181818] border border-[#333333] rounded-xl shadow-2xl overflow-hidden z-[85] animate-slide-up">
+        <div class="flex items-center justify-between px-3 py-1.5 bg-[#222222] border-b border-[#303030]">
+            <span class="text-[11px] font-bold text-gray-300 truncate pr-2" id="mini-player-title">Oynatılıyor</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="restoreMiniPlayer()" class="text-gray-300 hover:text-white p-1" title="Büyüt">
+                    <i class="fa-solid fa-expand text-xs"></i>
+                </button>
+                <button onclick="closeMiniPlayer()" class="text-gray-300 hover:text-red-500 p-1" title="Kapat">
+                    <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
         </div>
-
+        <div class="relative w-full pt-[56.25%] bg-black">
+            <iframe id="mini-yt-iframe" class="absolute inset-0 w-full h-full" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
     </div>
 
-    <!-- DAHİLİ YOUTUBE VIDEO OYNATICI MODAL -->
-    <div id="player-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[90] hidden flex flex-col p-4 md:p-6 overflow-y-auto transition-all">
-        <div class="flex justify-end mb-3 max-w-7xl mx-auto w-full">
-            <button onclick="closePlayerModal()" class="bg-yt-hover hover:bg-red-600 text-white p-2.5 rounded-full transition flex items-center justify-center">
-                <i class="fa-solid fa-xmark text-lg"></i>
+    <!-- ===================================================================== -->
+    <!-- 5. FIREBASE ŞİFRESİZ E-POSTA DOĞRULAMA MODALI (AUTH MODAL)            -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
+        
+        <!-- ADIM 1: EMAİL İLE DEVAM ET SEÇENEĞİ -->
+        <div id="step-choice" class="bg-[#181818] border border-[#2a2a2a] w-full max-w-sm rounded-2xl p-6 space-y-5 text-center shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">SelTube Hesabı</span>
+                <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full hover:bg-[#272727] text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <div class="w-14 h-14 bg-red-600/20 text-red-500 rounded-full flex items-center justify-center mx-auto text-2xl">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="text-lg font-bold text-white">SelTube'da Oturum Aç</h2>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Aboneliklerini, beğendiğin videoları ve izleme geçmişini kaydetmek için oturum aç.
+                </p>
+            </div>
+
+            <button onclick="showStep('step-email')" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-200 active:scale-95 text-black font-bold text-sm py-3.5 rounded-xl transition shadow-lg">
+                <i class="fa-solid fa-envelope text-base"></i>
+                <span>Email ile devam et</span>
             </button>
         </div>
 
-        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                <div class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-yt-border shadow-2xl">
-                    <iframe id="youtube-iframe" class="w-full h-full" src="" title="SelTube Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                </div>
-                
-                <div class="bg-yt-card border border-yt-border p-4 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <h2 id="modal-video-title" class="text-lg font-bold text-white line-clamp-2">Video Başlığı</h2>
-                        <div class="flex items-center space-x-2 text-xs text-gray-400">
-                            <span id="modal-channel-title" class="font-bold text-red-400">Kanal İsmi</span>
-                            <span>•</span>
-                            <span id="modal-publish-date">Yayınlanma Zamanı</span>
-                        </div>
-                    </div>
-                    <a id="external-yt-link" href="#" target="_blank" class="bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center space-x-2 shrink-0 shadow-lg shadow-red-600/30">
-                        <i class="fa-brands fa-youtube text-base"></i>
-                        <span>YouTube'da Aç</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="bg-yt-card border border-yt-border p-4 rounded-2xl space-y-3 h-fit">
-                <h3 class="text-sm font-bold text-gray-200 border-b border-yt-border pb-2 flex items-center gap-2">
-                    <i class="fa-solid fa-compact-disc text-red-500"></i>
-                    Sizin İçin Önerilenler
-                </h3>
-                <div id="recommended-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- GELİŞTİRİCİ KONSOLU -->
-    <div id="dev-console" class="fixed bottom-0 left-64 right-0 bg-[#0a0a0a] border-t border-red-600/40 z-30 hidden flex flex-col shadow-2xl transition-all">
-        <div class="bg-yt-card px-4 py-2 border-b border-yt-border flex items-center justify-between text-xs">
-            <div class="flex items-center space-x-2 font-mono text-red-500">
-                <i class="fa-solid fa-terminal"></i>
-                <span class="font-bold">SELTUBE // DEV_CONSOLE (v1.0)</span>
-            </div>
-            <div class="flex items-center space-x-2">
-                <button onclick="clearConsole()" class="text-gray-400 hover:text-white px-2 py-0.5 rounded bg-yt-hover transition">Temizle</button>
-                <button onclick="toggleDevConsole(false)" class="text-gray-400 hover:text-white px-2 py-0.5 rounded bg-yt-hover transition"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
-        <div id="console-logs" class="p-3 h-36 overflow-y-auto font-mono text-xs space-y-1 text-gray-300 bg-black/50">
-            <div class="text-green-400">[SYSTEM] E-posta doğrulama & hesap geçiş sistemi hazır.</div>
-        </div>
-    </div>
-
-    <!-- AYARLAR & SİSTEM BİLGİSİ MODALI -->
-    <div id="settings-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 transition-all duration-300">
-        <div class="bg-yt-card border border-yt-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0 duration-200" id="settings-content">
-            <div class="px-6 py-4 border-b border-yt-border flex items-center justify-between bg-yt-black/40">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-sliders text-red-500"></i>
-                    <h2 class="text-lg font-bold">Ayarlar & Sistem Bilgisi</h2>
-                </div>
-                <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-yt-hover transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+        <!-- ADIM 2: MAİL ADRESİ GİRME EKRANI -->
+        <div id="step-email" class="hidden bg-[#181818] border border-[#2a2a2a] w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center">
+                <button onclick="showStep('step-choice')" class="text-gray-400 hover:text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Geri
+                </button>
+                <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full hover:bg-[#272727] text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
-            <div class="p-6 space-y-4 text-sm max-h-[70vh] overflow-y-auto">
-                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Geliştirici Seçenekleri</div>
-                
-                <div class="bg-[#121212] border border-yt-border p-3.5 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center">
-                            <i class="fa-solid fa-terminal text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="font-bold text-white text-xs">Geliştirici Konsolu</div>
-                            <div class="text-[11px] text-gray-400">Terminal panelini açar/kapatır</div>
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="dev-console-toggle" onchange="toggleDevConsole(this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-yt-hover peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-                    </label>
-                </div>
-
-                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider pt-2 mb-2">Cihaz & Tarayıcı Analizi</div>
-                
-                <div class="bg-[#121212] border border-yt-border p-3.5 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
-                            <i class="fa-solid fa-desktop text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="text-xs text-gray-400">İşletim Sistemi</div>
-                            <div id="sys-os" class="font-bold text-white">Tespit ediliyor...</div>
-                        </div>
-                    </div>
-                    <span class="text-[10px] bg-yt-hover px-2 py-1 rounded text-gray-300 font-mono" id="sys-os-ver">v0.0</span>
-                </div>
-
-                <div class="bg-[#121212] border border-yt-border p-3.5 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center">
-                            <i class="fa-solid fa-globe text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="text-xs text-gray-400">Tarayıcı Yapısı</div>
-                            <div id="sys-browser" class="font-bold text-white">Tespit ediliyor...</div>
-                        </div>
-                    </div>
-                    <span class="text-[10px] bg-yt-hover px-2 py-1 rounded text-gray-300 font-mono" id="sys-browser-ver">v0.0</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <div class="bg-[#121212] border border-yt-border p-3 rounded-xl">
-                        <div class="text-[11px] text-gray-400">Ekran Çözünürlüğü</div>
-                        <div id="sys-screen" class="font-bold text-xs mt-0.5 text-gray-200">N/A</div>
-                    </div>
-                    <div class="bg-[#121212] border border-yt-border p-3 rounded-xl">
-                        <div class="text-[11px] text-gray-400">Cihaz Tipi</div>
-                        <div id="sys-device" class="font-bold text-xs mt-0.5 text-gray-200">N/A</div>
-                    </div>
-                </div>
+            
+            <div class="space-y-1">
+                <h2 class="text-base font-bold text-white">Mailini Gir</h2>
+                <p class="text-xs text-gray-400">
+                    Şifre gerekmez. E-posta adresini yaz, <strong class="text-white">SelTube Team</strong> sana doğrulama bağlantısı göndersin.
+                </p>
             </div>
 
-            <div class="px-6 py-3 bg-yt-black/60 border-t border-yt-border flex justify-end">
-                <button onclick="closeSettingsModal()" class="bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-5 py-2 rounded-xl transition shadow-lg shadow-red-600/30">
-                    Tamam
+            <div class="space-y-3">
+                <input type="email" id="email-input" onkeypress="if(event.key==='Enter') sendAuthEmail()" placeholder="ornek@gmail.com" class="w-full bg-[#121212] border border-[#2f2f2f] focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none transition">
+                
+                <button id="send-link-btn" onclick="sendAuthEmail()" class="w-full bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold text-sm py-3 rounded-xl transition shadow-lg shadow-red-600/20">
+                    Doğrulama Maili Gönder
                 </button>
             </div>
         </div>
+
+        <!-- ADIM 3: DOĞRULAMA MAİLİ GÖNDERİLDİ BİLGİSİ -->
+        <div id="step-sent" class="hidden bg-[#181818] border border-[#2a2a2a] w-full max-w-sm rounded-2xl p-6 space-y-4 text-center shadow-2xl animate-slide-up">
+            <div class="w-14 h-14 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <h3 class="font-bold text-base text-white">Doğrulama Maili Gönderildi!</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">
+                <span id="sent-email-text" class="text-white font-bold"></span> adresine gelen kutunu kontrol et. <strong class="text-white">SelTube Team</strong> tarafından gelen maildeki doğrulama bağlantısına tıkladığında hesabın açılacak.
+            </p>
+            <button onclick="closeAuthModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-3 rounded-xl transition">
+                Tamam
+            </button>
+        </div>
+
+        <!-- ADIM 4: DOĞRULAMA BAŞARILI EKRANI -->
+        <div id="step-success" class="hidden bg-[#181818] border border-[#2a2a2a] w-full max-w-sm rounded-2xl p-6 space-y-5 text-center shadow-2xl animate-slide-up">
+            <div class="w-16 h-16 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center mx-auto text-3xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="space-y-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-green-400">Doğrulama Başarıyla Geçildi</span>
+                <h3 class="font-bold text-lg text-white">SelTube hesabınız başarıyla açılmıştır</h3>
+                <p id="verified-email-badge" class="text-xs text-gray-400"></p>
+            </div>
+            
+            <button onclick="goToHome()" class="w-full bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold text-sm py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-red-600/25">
+                <i class="fa-solid fa-house"></i>
+                <span>Ana Sayfaya Geri Dön</span>
+            </button>
+        </div>
+
     </div>
 
-    <!-- JAVASCRIPT -->
-    <script>
+    <!-- ===================================================================== -->
+    <!-- 6. KULLANICI PROFİL VE KANAL AYARLARI MODALI                           -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
+        <div class="bg-[#181818] border border-[#2a2a2a] w-full max-w-md rounded-2xl p-6 space-y-5 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between border-b border-[#262626] pb-3">
+                <h3 class="text-base font-bold text-white">SelTube Kanalım & Ayarlar</h3>
+                <button onclick="closeProfileModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 text-white text-xl font-black flex items-center justify-center" id="profile-modal-avatar">S</div>
+                <div>
+                    <p id="profile-modal-name" class="text-base font-bold text-white"></p>
+                    <p id="profile-modal-email" class="text-xs text-gray-400"></p>
+                    <span class="inline-block mt-1 text-[10px] bg-red-600/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded font-bold">Doğrulanmış Üye</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs text-gray-400 font-bold">Kanal Görünen Adını Değiştir</label>
+                <div class="flex gap-2">
+                    <input type="text" id="edit-username-input" placeholder="Yeni kanal adı" class="flex-1 bg-[#121212] border border-[#2f2f2f] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-red-600">
+                    <button onclick="saveNewUsername()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Kaydet</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center pt-2">
+                <div class="bg-[#121212] p-3 rounded-xl border border-[#242424]">
+                    <p id="stat-history" class="text-base font-black text-white">0</p>
+                    <p class="text-[10px] text-gray-400">İzlenen</p>
+                </div>
+                <div class="bg-[#121212] p-3 rounded-xl border border-[#242424]">
+                    <p id="stat-liked" class="text-base font-black text-white">0</p>
+                    <p class="text-[10px] text-gray-400">Beğeni</p>
+                </div>
+                <div class="bg-[#121212] p-3 rounded-xl border border-[#242424]">
+                    <p id="stat-subs" class="text-base font-black text-white">0</p>
+                    <p class="text-[10px] text-gray-400">Abonelik</p>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="w-full bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                Hesaptan Çıkış Yap
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. SESLİ ARAMA MODALI                                                 -->
+    <!-- ===================================================================== -->
+    <div id="voice-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[105] hidden items-center justify-center p-4">
+        <div class="bg-[#181818] border border-[#2a2a2a] w-full max-w-xs rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-16 h-16 rounded-full bg-red-600 text-white flex items-center justify-center mx-auto text-2xl animate-pulse">
+                <i class="fa-solid fa-microphone"></i>
+            </div>
+            <h3 class="text-sm font-bold text-white" id="voice-status-text">Dinleniyor... Konuşun</h3>
+            <p class="text-xs text-gray-400">Aramak istediğiniz videoyu söyleyin</p>
+            <button onclick="closeVoiceModal()" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold px-5 py-2 rounded-full">İptal</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 8. BİLDİRİM TOAST KUTUSU                                              -->
+    <!-- ===================================================================== -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-[#252525] border border-[#3f3f3f] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl z-[120] hidden items-center gap-2">
+        <i class="fa-solid fa-circle-check text-green-400"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 9. JAVASCRIPT & FIREBASE UYGULAMA MOTORU                              -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            sendSignInLinkToEmail,
+            isSignInWithEmailLink,
+            signInWithEmailLink
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // BURAYA KENDİ FIREBASE PROJE AYARLARINI YAPIŞTIR (Project Settings -> General)
+        const firebaseConfig = {
+            apiKey: "SENIN_API_KEY",
+            authDomain: "mail-d8a94.firebaseapp.com",
+            projectId: "mail-d8a94",
+            storageBucket: "mail-d8a94.appspot.com",
+            messagingSenderId: "SENIN_SENDER_ID",
+            appId: "SENIN_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
         const YT_API_KEY = "AIzaSyCue9_7JYUbgBJ18GE58vRnQKP8A_W42ec";
-        let currentLoadedVideos = [];
-        let pendingEmail = "";
+        let currentVideosList = [];
+        let activeVideo = null;
+        let lastQuery = "trendler";
+        let isTheater = false;
 
-        // HESAP YÖNETİMİ (localStorage)
-        const STORAGE_ACCOUNTS_KEY = "seltube_accounts_v1";
-        const STORAGE_ACTIVE_EMAIL_KEY = "seltube_active_email_v1";
+        // --- TOAST BİLDİRİMİ ---
+        window.showToast = (msg) => {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').innerText = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3000);
+        };
 
-        function getSavedAccounts() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY)) || [];
-            } catch {
-                return [];
+        // --- SIDEBAR & BİLDİRİMLER ---
+        window.toggleSidebar = () => {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        };
+
+        window.toggleNotifications = () => {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        };
+
+        window.markNotificationsRead = () => {
+            document.getElementById('notif-dot').classList.add('hidden');
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            showToast("Tüm bildirimler okundu olarak işaretlendi.");
+        };
+
+        window.toggleMobileSearch = () => {
+            const bar = document.getElementById('mobile-search-bar');
+            bar.classList.toggle('hidden');
+            if (!bar.classList.contains('hidden')) {
+                document.getElementById('mobile-search-input').focus();
             }
-        }
+        };
 
-        function saveAccountsList(list) {
-            localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(list));
-        }
-
-        function getActiveAccount() {
-            const activeEmail = localStorage.getItem(STORAGE_ACTIVE_EMAIL_KEY);
-            if (!activeEmail) return null;
-            const accounts = getSavedAccounts();
-            return accounts.find(acc => acc.email.toLowerCase() === activeEmail.toLowerCase()) || null;
-        }
-
-        function setActiveAccount(email) {
-            if (email) {
-                localStorage.setItem(STORAGE_ACTIVE_EMAIL_KEY, email);
-            } else {
-                localStorage.removeItem(STORAGE_ACTIVE_EMAIL_KEY);
-            }
-            renderHeaderAuthUI();
-        }
-
-        function renderHeaderAuthUI() {
-            const container = document.getElementById('header-auth-area');
-            const activeUser = getActiveAccount();
-            const allAccounts = getSavedAccounts();
-
-            if (!activeUser) {
-                container.innerHTML = `
-                    <button onclick="openAuthModal()" class="flex items-center space-x-2 bg-yt-card hover:bg-yt-hover border border-red-600/50 text-white text-xs font-bold px-3.5 py-2 rounded-full transition shadow-sm active:scale-95">
-                        <i class="fa-solid fa-envelope text-red-500"></i>
-                        <span>${allAccounts.length > 0 ? 'Giriş / Hesap Seç' : 'Mail ile Giriş'}</span>
-                    </button>
-                `;
+        // --- SESLİ ARAMA ---
+        window.openVoiceSearch = () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("Tarayıcınız sesli aramayı desteklemiyor.");
                 return;
             }
+            const modal = document.getElementById('voice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
 
-            const initial = activeUser.username.charAt(0).toUpperCase();
-            container.innerHTML = `
-                <button onclick="toggleAccountDropdown()" class="flex items-center space-x-2 bg-yt-card hover:bg-yt-hover border border-yt-border px-2.5 py-1.5 rounded-full transition">
-                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-black text-xs flex items-center justify-center shadow">
-                        ${initial}
-                    </div>
-                    <span class="text-xs font-bold text-white hidden sm:inline max-w-[110px] truncate">${activeUser.username}</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-gray-400"></i>
-                </button>
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'tr-TR';
+            recognition.start();
 
-                <!-- HESAP MENÜSÜ & HESAP DEĞİŞTİRME -->
-                <div id="account-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-yt-card border border-yt-border rounded-2xl shadow-2xl overflow-hidden z-50">
-                    <div class="p-3.5 bg-yt-black/60 border-b border-yt-border flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-black text-base flex items-center justify-center shrink-0">
-                            ${initial}
-                        </div>
-                        <div class="overflow-hidden">
-                            <div class="text-sm font-bold text-white truncate">${activeUser.username}</div>
-                            <div class="text-[11px] text-gray-400 truncate">${activeUser.email}</div>
-                        </div>
-                    </div>
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('search-input').value = transcript;
+                closeVoiceModal();
+                executeSearch();
+            };
 
-                    <div class="p-2 space-y-1">
-                        <button onclick="openAuthModal(); closeAccountDropdown();" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl hover:bg-yt-hover text-xs text-gray-200 transition text-left">
-                            <i class="fa-solid fa-repeat text-blue-400 w-4 text-center"></i>
-                            <span>Hesap Değiştir / Başka Mail Ekle</span>
-                        </button>
-                        <button onclick="logoutAccount()" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl hover:bg-red-600/15 text-xs text-red-400 transition text-left">
-                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                            <span>Oturumu Kapat</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
+            recognition.onerror = () => {
+                closeVoiceModal();
+                showToast("Ses algılanamadı, tekrar deneyin.");
+            };
+        };
 
-        function toggleAccountDropdown() {
-            const dropdown = document.getElementById('account-dropdown');
-            if (dropdown) dropdown.classList.toggle('hidden');
-        }
+        window.closeVoiceModal = () => {
+            document.getElementById('voice-modal').classList.add('hidden');
+            document.getElementById('voice-modal').classList.remove('flex');
+        };
 
-        function closeAccountDropdown() {
-            const dropdown = document.getElementById('account-dropdown');
-            if (dropdown) dropdown.classList.add('hidden');
-        }
+        // --- AUTH MODAL YÖNETİMİ ---
+        window.openAuthModal = () => {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+            showStep('step-choice');
+        };
 
-        document.addEventListener('click', (e) => {
-            const authArea = document.getElementById('header-auth-area');
-            if (authArea && !authArea.contains(e.target)) {
-                closeAccountDropdown();
-            }
-        });
+        window.closeAuthModal = () => {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        };
 
-        function openAuthModal() {
-            const overlay = document.getElementById('auth-overlay');
-            showAuthStep('auth-step-email');
-            renderSavedAccountsInModal();
-            document.getElementById('email-error-msg').classList.add('hidden');
-            overlay.classList.remove('hidden');
-            logToConsole("INFO", "E-posta ile giriş ekranı açıldı.");
-        }
-
-        function closeAuthModal() {
-            document.getElementById('auth-overlay').classList.add('hidden');
-        }
-
-        function showAuthStep(stepId) {
-            ['auth-step-email', 'auth-step-inbox', 'auth-step-verified-page', 'auth-step-setup'].forEach(id => {
+        window.showStep = (stepId) => {
+            ['step-choice', 'step-email', 'step-sent', 'step-success'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(stepId).classList.remove('hidden');
-        }
+        };
 
-        function renderSavedAccountsInModal() {
-            const accounts = getSavedAccounts();
-            const section = document.getElementById('saved-accounts-section');
-            const list = document.getElementById('saved-accounts-list');
-
-            if (accounts.length === 0) {
-                section.classList.add('hidden');
-                return;
-            }
-
-            section.classList.remove('hidden');
-            list.innerHTML = "";
-            const activeUser = getActiveAccount();
-
-            accounts.forEach(acc => {
-                const isCurrent = activeUser && activeUser.email.toLowerCase() === acc.email.toLowerCase();
-                const initial = acc.username.charAt(0).toUpperCase();
-                const btn = document.createElement('button');
-                btn.onclick = () => switchToExistingAccount(acc.email);
-                btn.className = `w-full flex items-center justify-between p-2.5 rounded-xl border transition text-left ${isCurrent ? 'bg-red-600/10 border-red-500/40' : 'bg-[#121212] border-yt-border hover:bg-yt-hover'}`;
-                btn.innerHTML = `
-                    <div class="flex items-center space-x-3 overflow-hidden">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                            ${initial}
-                        </div>
-                        <div class="overflow-hidden">
-                            <div class="text-xs font-bold text-white truncate">${acc.username}</div>
-                            <div class="text-[11px] text-gray-400 truncate">${acc.email}</div>
-                        </div>
-                    </div>
-                    <span class="text-[10px] px-2 py-1 rounded-lg font-bold shrink-0 ${isCurrent ? 'bg-green-500/20 text-green-400' : 'bg-yt-hover text-gray-300'}">
-                        ${isCurrent ? 'Aktif' : 'Geçiş Yap'}
-                    </span>
-                `;
-                list.appendChild(btn);
-            });
-        }
-
-        function switchToExistingAccount(email) {
-            const accounts = getSavedAccounts();
-            const found = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
-            if (!found) return;
-
-            setActiveAccount(found.email);
+        window.goToHome = () => {
             closeAuthModal();
-            logToConsole("SUCCESS", `Kayıtlı hesaba geçildi: ${found.username} (${found.email})`);
-        }
+            window.history.replaceState({}, document.title, window.location.pathname);
+            showToast("SelTube Ana Sayfasına hoş geldiniz!");
+        };
 
-        function sendVerificationEmail() {
-            const input = document.getElementById('login-email-input');
-            const err = document.getElementById('email-error-msg');
-            const email = input.value.trim();
-
-            if (!email || !email.includes('@') || !email.includes('.')) {
-                err.classList.remove('hidden');
+        // --- FIREBASE ŞİFRESİZ MAİL DOĞRULAMA ---
+        window.sendAuthEmail = async () => {
+            const email = document.getElementById('email-input').value.trim();
+            if (!email || !email.includes('@')) {
+                showToast("Lütfen geçerli bir e-posta adresi girin!");
                 return;
             }
 
-            err.classList.add('hidden');
-            pendingEmail = email;
-            document.getElementById('inbox-target-email').innerText = email;
-            showAuthStep('auth-step-inbox');
-            logToConsole("INFO", `Selçuk tarafından ${email} adresine doğrulama maili gönderildi.`);
-        }
+            const btn = document.getElementById('send-link-btn');
+            btn.disabled = true;
+            btn.innerText = "Mail Gönderiliyor...";
 
-        function backToEmailStep() {
-            showAuthStep('auth-step-email');
-        }
-
-        function verifyAccountClick() {
-            const accounts = getSavedAccounts();
-            const existingAccount = accounts.find(acc => acc.email.toLowerCase() === pendingEmail.toLowerCase());
-
-            const subtext = document.getElementById('verified-subtext');
-            const progressBar = document.getElementById('verified-progress-bar');
-
-            if (existingAccount) {
-                subtext.innerText = `Hoş geldin ${existingAccount.username}! Mevcut hesabına yönlendiriliyorsun...`;
-            } else {
-                subtext.innerText = "Hesap doğrulandı, otomatik olarak hesap kurulumuna geçiliyor...";
-            }
-
-            progressBar.style.width = "0%";
-            showAuthStep('auth-step-verified-page');
-            logToConsole("SUCCESS", `Oturum doğrulandı: ${pendingEmail}`);
-
-            setTimeout(() => {
-                progressBar.style.width = "100%";
-            }, 50);
-
-            setTimeout(() => {
-                if (existingAccount) {
-                    setActiveAccount(existingAccount.email);
-                    closeAuthModal();
-                    logToConsole("SUCCESS", `Mevcut hesaba otomatik giriş yapıldı: ${existingAccount.username}`);
-                } else {
-                    document.getElementById('setup-email-display').innerText = pendingEmail;
-                    document.getElementById('setup-username-input').value = "";
-                    document.getElementById('username-error-msg').classList.add('hidden');
-                    showAuthStep('auth-step-setup');
-                    logToConsole("INFO", "Otomatik olarak hesap kurulumu ekranına geçildi.");
-                }
-            }, 1900);
-        }
-
-        function completeAccountSetup() {
-            const usernameInput = document.getElementById('setup-username-input');
-            const err = document.getElementById('username-error-msg');
-            const username = usernameInput.value.trim();
-
-            if (username.length < 2) {
-                err.classList.remove('hidden');
-                return;
-            }
-
-            err.classList.add('hidden');
-            const accounts = getSavedAccounts();
-            const newAccount = {
-                email: pendingEmail,
-                username: username,
-                createdAt: new Date().toISOString()
+            const actionCodeSettings = {
+                url: window.location.href.split('?')[0].split('#')[0],
+                handleCodeInApp: true
             };
 
-            const filtered = accounts.filter(a => a.email.toLowerCase() !== pendingEmail.toLowerCase());
-            filtered.push(newAccount);
-            saveAccountsList(filtered);
-            setActiveAccount(newAccount.email);
-
-            closeAuthModal();
-            logToConsole("SUCCESS", `Hesap kurulumu tamamlandı! Kullanıcı adı: ${username}`);
-        }
-
-        function logoutAccount() {
-            const current = getActiveAccount();
-            setActiveAccount(null);
-            logToConsole("WARN", `Oturum kapatıldı: ${current ? current.username : ''}`);
-        }
-
-        document.getElementById('login-email-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') sendVerificationEmail();
-        });
-
-        document.getElementById('setup-username-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') completeAccountSetup();
-        });
-
-        // SAYFA YÜKLENİNCE BAŞLAT
-        window.addEventListener('load', () => {
-            renderHeaderAuthUI();
-            detectSystemSpecs();
-            fetchYouTubeVideos('Trendler');
-
-            // Eğer hiç aktif oturum yoksa siteye girildiğinde mail giriş/kurulum ekranını otomatik aç
-            if (!getActiveAccount()) {
-                openAuthModal();
+            try {
+                await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+                localStorage.setItem('seltube_pending_email', email);
+                document.getElementById('sent-email-text').innerText = email;
+                showStep('step-sent');
+            } catch (err) {
+                alert("Mail gönderilemedi: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Doğrulama Maili Gönder";
             }
-        });
+        };
 
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const main = document.getElementById('main-content');
-            sidebar.classList.toggle('-translate-x-full');
-            main.classList.toggle('ml-64');
-            main.classList.toggle('ml-0');
-        }
+        async function checkIncomingVerification() {
+            if (!isSignInWithEmailLink(auth, window.location.href)) return;
 
-        function timeAgo(dateString) {
-            const date = new Date(dateString);
-            const now = new Date();
-            const seconds = Math.floor((now - date) / 1000);
-
-            let interval = Math.floor(seconds / 31536000);
-            if (interval >= 1) return interval + " yıl önce";
-            interval = Math.floor(seconds / 2592000);
-            if (interval >= 1) return interval + " ay önce";
-            interval = Math.floor(seconds / 86400);
-            if (interval >= 1) return interval + " gün önce";
-            interval = Math.floor(seconds / 3600);
-            if (interval >= 1) return interval + " saat önce";
-            interval = Math.floor(seconds / 60);
-            if (interval >= 1) return interval + " dakika önce";
-            return "Birkaç saniye önce";
-        }
-
-        async function fetchYouTubeVideos(query) {
-            logToConsole("INFO", `YouTube API isteği gönderiliyor: "${query}"`);
-
-            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=16&q=${encodeURIComponent(query)}&type=video&key=${YT_API_KEY}`;
+            let email = localStorage.getItem('seltube_pending_email');
+            if (!email) {
+                email = window.prompt("Güvenlik için doğrulama yaptığınız mail adresini tekrar girin:");
+            }
+            if (!email) return;
 
             try {
-                const response = await fetch(searchUrl);
-                const data = await response.json();
+                await signInWithEmailLink(auth, email, window.location.href);
+                localStorage.removeItem('seltube_pending_email');
+
+                const shortName = email.split('@')[0];
+                localStorage.setItem('seltube_user_email', email);
+                localStorage.setItem('seltube_user_name', shortName);
+
+                updateUserUI(shortName);
+
+                document.getElementById('verified-email-badge').innerText = email;
+                document.getElementById('auth-modal').classList.remove('hidden');
+                document.getElementById('auth-modal').classList.add('flex');
+                showStep('step-success');
+            } catch (err) {
+                alert("Doğrulama başarısız veya linkin süresi dolmuş: " + err.message);
+            }
+        }
+
+        function updateUserUI(username) {
+            const authBtn = document.getElementById('auth-btn');
+            const profileBox = document.getElementById('user-profile-box');
+            const display = document.getElementById('user-display');
+            const avatar = document.getElementById('user-avatar-letter');
+            const commentAvatar = document.getElementById('comment-user-avatar');
+
+            if (username) {
+                authBtn.classList.add('hidden');
+                profileBox.classList.remove('hidden');
+                profileBox.classList.add('flex');
+                display.innerText = username;
+                avatar.innerText = username.charAt(0).toUpperCase();
+                if (commentAvatar) commentAvatar.innerText = username.charAt(0).toUpperCase();
+            }
+        }
+
+        // --- PROFİL MODALI ---
+        window.openProfileModal = () => {
+            const name = localStorage.getItem('seltube_user_name') || "Kullanıcı";
+            const email = localStorage.getItem('seltube_user_email') || "";
+            const history = JSON.parse(localStorage.getItem('seltube_history') || "[]");
+            const liked = JSON.parse(localStorage.getItem('seltube_liked') || "[]");
+            const subs = JSON.parse(localStorage.getItem('seltube_subs') || "[]");
+
+            document.getElementById('profile-modal-avatar').innerText = name.charAt(0).toUpperCase();
+            document.getElementById('profile-modal-name').innerText = name;
+            document.getElementById('profile-modal-email').innerText = email;
+            document.getElementById('edit-username-input').value = name;
+
+            document.getElementById('stat-history').innerText = history.length;
+            document.getElementById('stat-liked').innerText = liked.length;
+            document.getElementById('stat-subs').innerText = subs.length;
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+            document.getElementById('profile-modal').classList.add('flex');
+        };
+
+        window.closeProfileModal = () => {
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('profile-modal').classList.remove('flex');
+        };
+
+        window.saveNewUsername = () => {
+            const newName = document.getElementById('edit-username-input').value.trim();
+            if (newName.length < 2) return showToast("En az 2 karakter girin.");
+            localStorage.setItem('seltube_user_name', newName);
+            updateUserUI(newName);
+            document.getElementById('profile-modal-name').innerText = newName;
+            document.getElementById('profile-modal-avatar').innerText = newName.charAt(0).toUpperCase();
+            showToast("Kanal adı güncellendi!");
+        };
+
+        window.logout = () => {
+            localStorage.removeItem('seltube_user_email');
+            localStorage.removeItem('seltube_user_name');
+            location.reload();
+        };
+
+        // --- ARAMA & KATEGORİ FİLTRELERİ ---
+        window.resetToHome = (e) => {
+            if (e) e.preventDefault();
+            document.getElementById('search-input').value = "";
+            loadCategory('trendler');
+        };
+
+        window.clearSearchInput = () => {
+            document.getElementById('search-input').value = "";
+            document.getElementById('clear-search-btn').classList.add('hidden');
+        };
+
+        window.handleSearchEnter = (e) => {
+            document.getElementById('clear-search-btn').classList.remove('hidden');
+            if (e.key === 'Enter') executeSearch();
+        };
+
+        window.handleMobileSearchEnter = (e) => {
+            if (e.key === 'Enter') executeMobileSearch();
+        };
+
+        window.executeSearch = () => {
+            const q = document.getElementById('search-input').value.trim();
+            if (!q) return;
+            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-magnifying-glass text-red-500"></i> "${q}" için sonuçlar`;
+            fetchVideos(q);
+        };
+
+        window.executeMobileSearch = () => {
+            const q = document.getElementById('mobile-search-input').value.trim();
+            if (!q) return;
+            document.getElementById('mobile-search-bar').classList.add('hidden');
+            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-magnifying-glass text-red-500"></i> "${q}" için sonuçlar`;
+            fetchVideos(q);
+        };
+
+        window.selectChip = (chipEl, query) => {
+            document.querySelectorAll('.chip-btn').forEach(btn => {
+                btn.className = "chip-btn px-3.5 py-1.5 rounded-lg bg-[#222222] hover:bg-[#303030] text-gray-200 text-xs font-medium whitespace-nowrap transition";
+            });
+            chipEl.className = "chip-btn px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-bold whitespace-nowrap transition";
+            loadCategory(query);
+        };
+
+        window.loadCategory = (query, btnEl) => {
+            if (btnEl) {
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('bg-[#272727]', 'text-white');
+                    el.classList.add('text-gray-300');
+                });
+                btnEl.classList.add('bg-[#272727]', 'text-white');
+                btnEl.classList.remove('text-gray-300');
+            }
+            const titleText = query === 'trendler' ? 'Öne Çıkan İçerikler' : query.toUpperCase();
+            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-fire text-red-500"></i> ${titleText}`;
+            fetchVideos(query);
+        };
+
+        window.loadShortsSection = (btnEl) => {
+            loadCategory('shorts komik eğlence türkçe #shorts', btnEl);
+            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-bolt text-red-500"></i> SelTube Shorts`;
+        };
+
+        window.refreshCurrentFeed = () => {
+            fetchVideos(lastQuery);
+            showToast("Akış yenilendi.");
+        };
+
+        // --- YOUTUBE API VİDEO ÇEKME ---
+        async function fetchVideos(query = 'trendler') {
+            lastQuery = query;
+            const grid = document.getElementById('video-grid');
+            const spinner = document.getElementById('loading-spinner');
+            grid.innerHTML = "";
+            spinner.classList.remove('hidden');
+
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent(query)}&type=video&key=${YT_API_KEY}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                spinner.classList.add('hidden');
 
                 if (data.error) {
-                    logToConsole("ERROR", `API Hatası: ${data.error.message}`);
-                    showErrorState(`API Hatası: ${data.error.message}`);
-                    return;
-                } else if (!data.items || data.items.length === 0) {
-                    logToConsole("WARN", "Arama sonucu boş döndü.");
-                    showErrorState("Hiçbir video bulunamadı.");
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-red-400 text-sm">API Hatası: ${data.error.message}</div>`;
                     return;
                 }
 
-                const channelIds = [...new Set(data.items.map(item => item.snippet.channelId))].join(',');
-                const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${channelIds}&key=${YT_API_KEY}`;
-                
-                const channelsResponse = await fetch(channelsUrl);
-                const channelsData = await channelsResponse.json();
+                currentVideosList = (data.items || []).map(item => ({
+                    id: item.id.videoId,
+                    title: item.snippet.title,
+                    channel: item.snippet.channelTitle,
+                    thumbnail: item.snippet.thumbnails.high ? item.snippet.thumbnails.high.url : item.snippet.thumbnails.medium.url,
+                    publishedAt: new Date(item.snippet.publishedAt).toLocaleDateString('tr-TR'),
+                    description: item.snippet.description || "Bu video için açıklama bulunmuyor."
+                }));
 
-                const channelAvatars = {};
-                if (channelsData.items) {
-                    channelsData.items.forEach(channel => {
-                        channelAvatars[channel.id] = channel.snippet.thumbnails.default.url;
-                    });
-                }
-
-                currentLoadedVideos = data.items.map(item => {
-                    return {
-                        ...item,
-                        channelAvatar: channelAvatars[item.snippet.channelId] || 'https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png'
-                    };
-                });
-
-                logToConsole("SUCCESS", `${currentLoadedVideos.length} adet canlı video ve CDN profil fotoğrafları çekildi.`);
-                renderVideos(currentLoadedVideos);
-
-            } catch (err) {
-                logToConsole("ERROR", `Ağ veya CORS Hatası: ${err.message}`);
-                showErrorState("Bağlantı hatası veya CORS engeli oluştu.");
+                renderVideos(currentVideosList);
+            } catch (e) {
+                spinner.classList.add('hidden');
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400 text-sm">Bağlantı hatası oluştu. Lütfen internetinizi kontrol edin.</div>`;
             }
         }
 
-        function renderVideos(items) {
+        function renderVideos(videos) {
             const grid = document.getElementById('video-grid');
-            grid.innerHTML = "";
+            document.getElementById('video-count-badge').innerText = `${videos.length} video`;
 
-            items.forEach((item, index) => {
-                const videoId = item.id.videoId;
-                if(!videoId) return;
-                const snippet = item.snippet;
-                const publishDate = timeAgo(snippet.publishedAt);
-                const avatarUrl = item.channelAvatar;
+            if (!videos.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-16 text-gray-400 text-sm">Bu bölümde henüz video yok.</div>`;
+                return;
+            }
 
-                const card = document.createElement('div');
-                card.onclick = () => openPlayerModal(index);
-                card.className = "bg-yt-card border border-yt-border rounded-xl overflow-hidden hover:border-red-600/50 transition group cursor-pointer shadow-md block";
-                card.innerHTML = `
-                    <div class="relative aspect-video bg-yt-hover overflow-hidden">
-                        <img src="${snippet.thumbnails.high.url}" alt="${snippet.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            grid.innerHTML = videos.map((v, index) => `
+                <div class="group bg-[#141414] hover:bg-[#1e1e1e] rounded-2xl overflow-hidden border border-[#242424] hover:border-[#383838] transition duration-200 flex flex-col shadow-md">
+                    <div onclick="openPlayer(${index})" class="relative aspect-video bg-black overflow-hidden cursor-pointer">
+                        <img src="${v.thumbnail}" alt="${v.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-red-600/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-90 group-hover:scale-100 transition shadow-xl">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-2 right-2 bg-black/85 text-[10px] font-extrabold px-1.5 py-0.5 rounded text-white">1080p HD</span>
                     </div>
-                    <div class="p-3.5 flex gap-3">
-                        <img src="${avatarUrl}" alt="${snippet.channelTitle}" class="w-9 h-9 rounded-full object-cover border border-yt-border shrink-0 shadow-sm">
-                        <div class="flex-1 overflow-hidden">
-                            <h3 class="font-bold text-sm line-clamp-2 group-hover:text-red-500 transition leading-snug">${snippet.title}</h3>
-                            <p class="text-xs text-gray-400 mt-1 font-medium truncate">${snippet.channelTitle}</p>
-                            <p class="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1">
-                                <i class="fa-regular fa-clock text-[10px]"></i>
-                                <span>${publishDate}</span>
+                    <div class="p-3.5 flex gap-3 flex-1">
+                        <div onclick="openPlayer(${index})" class="w-9 h-9 rounded-full bg-zinc-800 text-gray-200 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 cursor-pointer">
+                            ${v.channel.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 onclick="openPlayer(${index})" class="text-xs sm:text-sm font-bold text-gray-100 line-clamp-2 group-hover:text-white leading-snug cursor-pointer">${v.title}</h3>
+                            <p class="text-[11px] text-gray-400 mt-1.5 truncate flex items-center gap-1">
+                                <span>${v.channel}</span>
+                                <i class="fa-solid fa-circle-check text-[9px] text-gray-500"></i>
                             </p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-[10px] text-gray-500">${v.publishedAt}</span>
+                                <button onclick="quickSaveWatchLater(${index})" title="Daha Sonra İzle'ye Ekle" class="text-gray-500 hover:text-white text-xs px-1.5 py-0.5 rounded">
+                                    <i class="fa-regular fa-clock"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function openPlayerModal(videoIndex) {
-            const video = currentLoadedVideos[videoIndex];
-            if (!video) return;
-
-            const videoId = video.id.videoId;
-            const snippet = video.snippet;
-
-            document.getElementById('youtube-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-            document.getElementById('modal-video-title').innerText = snippet.title;
-            document.getElementById('modal-channel-title').innerText = snippet.channelTitle;
-            document.getElementById('modal-publish-date').innerText = timeAgo(snippet.publishedAt);
-            document.getElementById('external-yt-link').href = `https://www.youtube.com/watch?v=${videoId}`;
-
-            renderRecommendations(videoIndex);
-
-            document.getElementById('player-modal').classList.remove('hidden');
-            logToConsole("INFO", `Dahili Oynatıcı Başlatıldı: ${snippet.title}`);
-        }
-
-        function closePlayerModal() {
-            document.getElementById('player-modal').classList.add('hidden');
-            document.getElementById('youtube-iframe').src = "";
-            logToConsole("INFO", "Dahili Oynatıcı Kapatıldı.");
-        }
-
-        function renderRecommendations(currentIndex) {
-            const recList = document.getElementById('recommended-list');
-            recList.innerHTML = "";
-
-            currentLoadedVideos.forEach((item, idx) => {
-                if (idx === currentIndex) return;
-                const videoId = item.id.videoId;
-                if (!videoId) return;
-                const snippet = item.snippet;
-
-                const recItem = document.createElement('div');
-                recItem.onclick = () => openPlayerModal(idx);
-                recItem.className = "flex space-x-3 cursor-pointer p-1.5 hover:bg-yt-hover rounded-xl transition group";
-                recItem.innerHTML = `
-                    <div class="relative w-28 aspect-video bg-yt-hover rounded-lg overflow-hidden shrink-0">
-                        <img src="${snippet.thumbnails.high.url}" class="w-full h-full object-cover group-hover:scale-105 transition">
-                    </div>
-                    <div class="flex-1 overflow-hidden">
-                        <h4 class="text-xs font-bold text-gray-200 line-clamp-2 group-hover:text-red-500 transition leading-snug">${snippet.title}</h4>
-                        <p class="text-[11px] text-gray-400 mt-1 truncate">${snippet.channelTitle}</p>
-                    </div>
-                `;
-                recList.appendChild(recItem);
-            });
-        }
-
-        function showErrorState(msg) {
-            const grid = document.getElementById('video-grid');
-            grid.innerHTML = `
-                <div class="col-span-full flex flex-col items-center justify-center py-16 text-center">
-                    <div class="w-14 h-14 rounded-full bg-red-600/10 border border-red-500/20 text-red-500 flex items-center justify-center mb-4 text-xl">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-white">${msg}</h3>
-                    <p class="text-xs text-gray-400 mt-1 max-w-sm">Detaylar için geliştirici konsolunu açabilirsiniz.</p>
                 </div>
-            `;
+            `).join('');
         }
 
-        function performSearch() {
-            const query = document.getElementById('search-input').value.trim();
-            if (!query) return;
-            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-magnifying-glass text-red-500"></i> "${query}" Sonuçları`;
-            fetchYouTubeVideos(query);
-        }
+        // --- VİDEO OYNATICI, SİNEMA MODU VE MİNİ OYNATICI ---
+        window.openPlayer = (index) => {
+            const video = currentVideosList[index];
+            if (!video) return;
+            activeVideo = video;
 
-        function loadCategory(categoryName) {
-            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-fire text-red-500"></i> ${categoryName} İçerikleri`;
-            fetchYouTubeVideos(categoryName);
-        }
+            closeMiniPlayer();
+            saveToStorageList('seltube_history', video);
 
-        document.getElementById('search-input').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') performSearch();
-        });
+            document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0`;
+            document.getElementById('player-title').innerText = video.title;
+            document.getElementById('player-channel').innerText = video.channel;
+            document.getElementById('player-channel-icon').innerText = video.channel.charAt(0).toUpperCase();
+            document.getElementById('player-date').innerText = `Yayınlanma Tarihi: ${video.publishedAt}`;
+            document.getElementById('player-desc').innerText = video.description;
 
-        // GELİŞTİRİCİ KONSOLU
-        function toggleDevConsole(show) {
-            const consolePanel = document.getElementById('dev-console');
-            const toggleCheckbox = document.getElementById('dev-console-toggle');
-            if (show) {
-                consolePanel.classList.remove('hidden');
-                toggleCheckbox.checked = true;
-                logToConsole("SUCCESS", "Geliştirici konsolu açıldı.");
-            } else {
-                consolePanel.classList.add('hidden');
-                toggleCheckbox.checked = false;
-            }
-        }
+            updateLikeButtonState();
+            updateWatchLaterButtonState();
+            updateSubscribeButtonState();
+            renderCommentsForVideo(video.id);
 
-        function logToConsole(type, message) {
-            const logsContainer = document.getElementById('console-logs');
-            if (!logsContainer) return;
-            const time = new Date().toLocaleTimeString();
-            let colorClass = "text-gray-300";
-            if (type === "INFO") colorClass = "text-blue-400";
-            else if (type === "SUCCESS") colorClass = "text-green-400";
-            else if (type === "WARN") colorClass = "text-yellow-400";
-            else if (type === "ERROR") colorClass = "text-red-500";
-
-            const logEntry = document.createElement('div');
-            logEntry.className = colorClass;
-            logEntry.innerHTML = `<span class="text-gray-500">[${time}]</span> <span class="font-bold">[${type}]</span> ${message}`;
-            logsContainer.appendChild(logEntry);
-            logsContainer.scrollTop = logsContainer.scrollHeight;
-        }
-
-        function clearConsole() {
-            document.getElementById('console-logs').innerHTML = '';
-            logToConsole("INFO", "Konsol temizlendi.");
-        }
-
-        function openSettingsModal() {
-            logToConsole("INFO", "Ayarlar paneli açıldı.");
-            const modal = document.getElementById('settings-modal');
-            const content = document.getElementById('settings-content');
+            const modal = document.getElementById('player-modal');
             modal.classList.remove('hidden');
-            setTimeout(() => {
-                content.classList.remove('scale-95', 'opacity-0');
-                content.classList.add('scale-100', 'opacity-100');
-            }, 10);
+            modal.classList.add('flex');
+        };
+
+        window.closePlayer = () => {
+            document.getElementById('yt-iframe').src = "";
+            const modal = document.getElementById('player-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.toggleTheaterMode = () => {
+            const container = document.getElementById('player-container');
+            isTheater = !isTheater;
+            if (isTheater) {
+                container.classList.remove('max-w-5xl');
+                container.classList.add('max-w-full');
+                showToast("Sinema modu açıldı.");
+            } else {
+                container.classList.add('max-w-5xl');
+                container.classList.remove('max-w-full');
+            }
+        };
+
+        window.minimizeToMiniPlayer = () => {
+            if (!activeVideo) return;
+            closePlayer();
+            document.getElementById('mini-player-title').innerText = activeVideo.title;
+            document.getElementById('mini-yt-iframe').src = `https://www.youtube.com/embed/${activeVideo.id}?autoplay=1&rel=0`;
+            document.getElementById('mini-player-box').classList.remove('hidden');
+            document.getElementById('restore-miniplayer-btn').classList.remove('hidden');
+            document.getElementById('restore-miniplayer-btn').classList.add('flex');
+        };
+
+        window.restoreMiniPlayer = () => {
+            if (!activeVideo) return;
+            const idx = currentVideosList.findIndex(v => v.id === activeVideo.id);
+            closeMiniPlayer();
+            if (idx !== -1) {
+                openPlayer(idx);
+            } else {
+                currentVideosList.unshift(activeVideo);
+                openPlayer(0);
+            }
+        };
+
+        window.closeMiniPlayer = () => {
+            document.getElementById('mini-yt-iframe').src = "";
+            document.getElementById('mini-player-box').classList.add('hidden');
+            document.getElementById('restore-miniplayer-btn').classList.add('hidden');
+            document.getElementById('restore-miniplayer-btn').classList.remove('flex');
+        };
+
+        // --- BEĞENİ, DAHA SONRA İZLE VE ABONELİK ---
+        function saveToStorageList(key, videoObj) {
+            let list = JSON.parse(localStorage.getItem(key) || "[]");
+            list = list.filter(item => item.id !== videoObj.id);
+            list.unshift(videoObj);
+            if (list.length > 40) list.pop();
+            localStorage.setItem(key, JSON.stringify(list));
         }
 
-        function closeSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            const content = document.getElementById('settings-content');
-            content.classList.remove('scale-100', 'opacity-100');
-            content.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 200);
+        window.quickSaveWatchLater = (index) => {
+            const v = currentVideosList[index];
+            if (!v) return;
+            saveToStorageList('seltube_watchlater', v);
+            showToast("Daha Sonra İzle listesine eklendi!");
+        };
+
+        window.toggleLikeCurrentVideo = () => {
+            if (!activeVideo) return;
+            let liked = JSON.parse(localStorage.getItem('seltube_liked') || "[]");
+            const exists = liked.some(item => item.id === activeVideo.id);
+            if (exists) {
+                liked = liked.filter(item => item.id !== activeVideo.id);
+                showToast("Beğenilenlerden çıkarıldı.");
+            } else {
+                liked.unshift(activeVideo);
+                showToast("Video beğenildi!");
+            }
+            localStorage.setItem('seltube_liked', JSON.stringify(liked));
+            updateLikeButtonState();
+        };
+
+        function updateLikeButtonState() {
+            if (!activeVideo) return;
+            const liked = JSON.parse(localStorage.getItem('seltube_liked') || "[]");
+            const isLiked = liked.some(item => item.id === activeVideo.id);
+            const btn = document.getElementById('like-video-btn');
+            btn.className = isLiked
+                ? "flex items-center gap-2 bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full transition"
+                : "flex items-center gap-2 bg-[#262626] hover:bg-[#333333] text-white text-xs font-bold px-4 py-2 rounded-full transition";
+            btn.innerHTML = isLiked
+                ? `<i class="fa-solid fa-thumbs-up"></i> <span>Beğenildi</span>`
+                : `<i class="fa-regular fa-thumbs-up"></i> <span>Beğen</span>`;
         }
 
-        function detectSystemSpecs() {
-            const ua = navigator.userAgent;
-            let osName = "N/A", osVer = "N/A", browserName = "N/A", browserVer = "N/A";
+        window.toggleWatchLaterCurrentVideo = () => {
+            if (!activeVideo) return;
+            let wl = JSON.parse(localStorage.getItem('seltube_watchlater') || "[]");
+            const exists = wl.some(item => item.id === activeVideo.id);
+            if (exists) {
+                wl = wl.filter(item => item.id !== activeVideo.id);
+                showToast("Kaydedilenlerden çıkarıldı.");
+            } else {
+                wl.unshift(activeVideo);
+                showToast("Daha Sonra İzle'ye kaydedildi!");
+            }
+            localStorage.setItem('seltube_watchlater', JSON.stringify(wl));
+            updateWatchLaterButtonState();
+        };
 
-            if (ua.indexOf("Win") !== -1) {
-                osName = "Windows";
-                if (ua.indexOf("Windows NT 10.0") !== -1) osVer = "10 / 11";
-            } else if (ua.indexOf("Android") !== -1) {
-                osName = "Android";
-                const match = ua.match(/Android\s([0-9\.]+)/);
-                if (match) osVer = match[1];
-            } else if (ua.indexOf("iPhone") !== -1 || ua.indexOf("iPad") !== -1) {
-                osName = "iOS";
-                const match = ua.match(/OS\s([0-9_]+)/);
-                if (match) osVer = match[1].replace(/_/g, '.');
-            } else if (ua.indexOf("Linux") !== -1) {
-                osName = "Linux";
+        function updateWatchLaterButtonState() {
+            if (!activeVideo) return;
+            const wl = JSON.parse(localStorage.getItem('seltube_watchlater') || "[]");
+            const isSaved = wl.some(item => item.id === activeVideo.id);
+            const btn = document.getElementById('watchlater-btn');
+            btn.innerHTML = isSaved
+                ? `<i class="fa-solid fa-check text-green-400"></i> <span>Kaydedildi</span>`
+                : `<i class="fa-regular fa-clock"></i> <span>Kaydet</span>`;
+        }
+
+        window.toggleSubscribeChannel = () => {
+            if (!activeVideo) return;
+            let subs = JSON.parse(localStorage.getItem('seltube_subs') || "[]");
+            const ch = activeVideo.channel;
+            if (subs.includes(ch)) {
+                subs = subs.filter(item => item !== ch);
+                showToast(`${ch} aboneliğinden çıkıldı.`);
+            } else {
+                subs.unshift(ch);
+                showToast(`${ch} kanalına abone olundu!`);
+            }
+            localStorage.setItem('seltube_subs', JSON.stringify(subs));
+            updateSubscribeButtonState();
+            renderSidebarSubscriptions();
+        };
+
+        function updateSubscribeButtonState() {
+            if (!activeVideo) return;
+            const subs = JSON.parse(localStorage.getItem('seltube_subs') || "[]");
+            const isSub = subs.includes(activeVideo.channel);
+            const btn = document.getElementById('subscribe-btn');
+            if (isSub) {
+                btn.className = "ml-2 bg-[#272727] hover:bg-[#333333] text-gray-200 text-xs font-bold px-4 py-2 rounded-full transition";
+                btn.innerText = "Abone Olundu";
+            } else {
+                btn.className = "ml-2 bg-white hover:bg-gray-200 text-black text-xs font-bold px-4 py-2 rounded-full transition";
+                btn.innerText = "Abone Ol";
+            }
+        }
+
+        function renderSidebarSubscriptions() {
+            const subs = JSON.parse(localStorage.getItem('seltube_subs') || "[]");
+            const container = document.getElementById('sidebar-subs-container');
+            const list = document.getElementById('sidebar-subs-list');
+            if (!subs.length) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            list.innerHTML = subs.slice(0, 8).map(ch => `
+                <button onclick="loadCategory('${ch.replace(/'/g, "")}')" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl hover:bg-[#1f1f1f] text-gray-300 text-xs font-medium transition">
+                    <span class="w-6 h-6 rounded-full bg-red-600/30 text-red-400 font-bold flex items-center justify-center shrink-0">${ch.charAt(0).toUpperCase()}</span>
+                    <span class="truncate">${ch}</span>
+                </button>
+            `).join('');
+        }
+
+        window.showSubscriptionsFeed = (btnEl) => {
+            const subs = JSON.parse(localStorage.getItem('seltube_subs') || "[]");
+            if (!subs.length) {
+                showToast("Henüz abone olduğun bir kanal yok.");
+                return;
+            }
+            loadCategory(subs[0], btnEl);
+        };
+
+        window.shareCurrentVideo = () => {
+            if (!activeVideo) return;
+            const shareUrl = `https://youtu.be/${activeVideo.id}`;
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast("Video linki panoya kopyalandı!");
+            });
+        };
+
+        window.showSavedVideos = (type, btnEl) => {
+            if (btnEl) {
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('bg-[#272727]', 'text-white');
+                    el.classList.add('text-gray-300');
+                });
+                btnEl.classList.add('bg-[#272727]', 'text-white');
+            }
+            const map = {
+                history: { key: 'seltube_history', title: 'İzleme Geçmişi' },
+                watchlater: { key: 'seltube_watchlater', title: 'Daha Sonra İzle' },
+                liked: { key: 'seltube_liked', title: 'Beğenilen Videolar' }
+            };
+            const cfg = map[type];
+            const list = JSON.parse(localStorage.getItem(cfg.key) || "[]");
+            currentVideosList = list;
+            document.getElementById('section-title').innerHTML = `<i class="fa-solid fa-bookmark text-red-500"></i> ${cfg.title}`;
+            renderVideos(list);
+        };
+
+        // --- CANLI YORUM SİSTEMİ ---
+        window.handleCommentEnter = (e) => {
+            if (e.key === 'Enter') postComment();
+        };
+
+        window.postComment = () => {
+            if (!activeVideo) return;
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const userName = localStorage.getItem('seltube_user_name') || "SelTube Kullanıcısı";
+            const storageKey = `seltube_comments_${activeVideo.id}`;
+            const comments = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+            comments.unshift({
+                user: userName,
+                text: text,
+                date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            localStorage.setItem(storageKey, JSON.stringify(comments));
+            input.value = "";
+            renderCommentsForVideo(activeVideo.id);
+            showToast("Yorumun paylaşıldı!");
+        };
+
+        function renderCommentsForVideo(videoId) {
+            const storageKey = `seltube_comments_${videoId}`;
+            const comments = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            document.getElementById('comment-count').innerText = comments.length;
+            const listEl = document.getElementById('comments-list');
+
+            if (!comments.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 py-2">Henüz yorum yapılmamış. İlk yorumu sen yaz!</p>`;
+                return;
             }
 
-            if (ua.indexOf("OPR") !== -1 || ua.indexOf("Opera") !== -1) {
-                browserName = "Opera";
-                const match = ua.match(/(?:OPR|Opera)\/([0-9\.]+)/);
-                if (match) browserVer = match[1];
-            } else if (ua.indexOf("Edg") !== -1) {
-                browserName = "Edge";
-                const match = ua.match(/Edg\/([0-9\.]+)/);
-                if (match) browserVer = match[1];
-            } else if (ua.indexOf("Chrome") !== -1) {
-                browserName = "Chrome";
-                const match = ua.match(/Chrome\/([0-9\.]+)/);
-                if (match) browserVer = match[1];
-            } else if (ua.indexOf("Firefox") !== -1) {
-                browserName = "Firefox";
-                const match = ua.match(/Firefox\/([0-9\.]+)/);
-                if (match) browserVer = match[1];
-            } else if (ua.indexOf("Safari") !== -1 && ua.indexOf("Chrome") === -1) {
-                browserName = "Safari";
-                const match = ua.match(/Version\/([0-9\.]+)/);
-                if (match) browserVer = match[1];
-            }
-
-            document.getElementById('sys-os').innerText = osName;
-            document.getElementById('sys-os-ver').innerText = osVer !== "N/A" ? `v${osVer}` : "N/A";
-            document.getElementById('sys-browser').innerText = browserName;
-            document.getElementById('sys-browser-ver').innerText = browserVer !== "N/A" ? `v${browserVer}` : "N/A";
-            document.getElementById('sys-screen').innerText = `${window.screen.width} x ${window.screen.height}`;
-            document.getElementById('sys-device').innerText = /Mobi|Android/i.test(ua) ? "Mobil Cihaz" : "Masaüstü PC";
-
-            logToConsole("SUCCESS", `Sistem analiz edildi: ${osName} | ${browserName}`);
+            listEl.innerHTML = comments.map(c => `
+                <div class="flex gap-3 items-start bg-[#1b1b1b] p-3 rounded-xl border border-[#262626]">
+                    <div class="w-7 h-7 rounded-full bg-zinc-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                        ${c.user.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-gray-200">${c.user}</span>
+                            <span class="text-[10px] text-gray-500">${c.date}</span>
+                        </div>
+                        <p class="text-xs text-gray-300 mt-1 break-words">${c.text}</p>
+                    </div>
+                </div>
+            `).join('');
         }
+
+        // --- UYGULAMA BAŞLATICI ---
+        window.addEventListener('load', async () => {
+            const savedName = localStorage.getItem('seltube_user_name');
+            if (savedName) updateUserUI(savedName);
+
+            renderSidebarSubscriptions();
+            await checkIncomingVerification();
+            fetchVideos('trendler');
+        });
     </script>
 </body>
 </html>
