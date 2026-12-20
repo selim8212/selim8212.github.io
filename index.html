@@ -149,7 +149,7 @@
                                 <i class="fa-solid fa-code text-xs"></i>
                             </div>
                             <div>
-                                <p class="text-xs text-gray-200 font-medium">Yeni Embed (gömülü oynatıcı) sistemi aktif edildi!</p>
+                                <p class="text-xs text-gray-200 font-medium">Yeni Embed (gömülü oynatıcı) ve Direkt Link sistemi aktif!</p>
                                 <span class="text-[10px] text-gray-500">Bugün</span>
                             </div>
                         </div>
@@ -589,25 +589,42 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 8. EMBED KODU OLUŞTURMA MODALI                                        -->
+    <!-- 8. EMBED KODU VE DİREKT LİNK MODALI                                   -->
     <!-- ===================================================================== -->
     <div id="embed-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[110] hidden items-center justify-center p-4">
-        <div class="bg-[#181818] border border-[#2a2a2a] w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-2xl animate-slide-up">
+        <div class="bg-[#181818] border border-[#2a2a2a] w-full max-w-lg rounded-2xl p-6 space-y-5 shadow-2xl animate-slide-up">
             <div class="flex items-center justify-between border-b border-[#262626] pb-3">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-code text-red-500"></i> Videoyu Siteye Yerleştir (Embed)
+                    <i class="fa-solid fa-code text-red-500"></i> Paylaş: Embed ve Direkt Link
                 </h3>
                 <button onclick="closeEmbedModal()" class="text-gray-400 hover:text-white">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <p class="text-xs text-gray-400">
-                Aşağıdaki HTML kodunu kopyalayıp kendi sitene veya bloguna yapıştırarak bu videoyu <strong class="text-white">SelTube</strong> oynatıcısıyla gömebilirsin:
-            </p>
+            <!-- 1. Direkt Link Bölümü -->
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-link text-[#3ea6ff]"></i> Direkt Embed Linki
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="embed-link-output" readonly class="flex-1 bg-[#101010] border border-[#2f2f2f] rounded-xl px-3 py-2.5 text-xs text-[#3ea6ff] font-mono outline-none select-all">
+                    <button onclick="copyDirectEmbedLink()" class="bg-[#272727] hover:bg-[#363636] text-white text-xs font-bold px-4 rounded-xl transition shrink-0 flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Kopyala</span>
+                    </button>
+                </div>
+            </div>
 
-            <textarea id="embed-code-output" readonly rows="4" class="w-full bg-[#101010] border border-[#2f2f2f] rounded-xl p-3 text-xs text-green-400 font-mono outline-none select-all"></textarea>
+            <!-- 2. Iframe Kodu Bölümü -->
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-code text-green-400"></i> Iframe HTML Kodu
+                </label>
+                <textarea id="embed-code-output" readonly rows="4" class="w-full bg-[#101010] border border-[#2f2f2f] rounded-xl p-3 text-xs text-green-400 font-mono outline-none select-all"></textarea>
+            </div>
 
+            <!-- Alt Kontroller -->
             <div class="flex items-center justify-between gap-3 pt-1">
                 <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
                     <input type="checkbox" id="embed-autoplay-check" onchange="updateEmbedCode()" class="accent-red-600">
@@ -615,7 +632,7 @@
                 </label>
                 <button onclick="copyEmbedCode()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-2">
                     <i class="fa-regular fa-copy"></i>
-                    <span>Kodu Kopyala</span>
+                    <span>Iframe Kopyala</span>
                 </button>
             </div>
         </div>
@@ -1228,7 +1245,7 @@
             });
         };
 
-        // --- EMBED (GÖMÜLÜ OYNATICI) SİSTEMİ ---
+        // --- EMBED (GÖMÜLÜ OYNATICI) VE DİREKT LİNK SİSTEMİ ---
         window.openEmbedModal = () => {
             if (!activeVideo) return;
             updateEmbedCode();
@@ -1249,13 +1266,22 @@
             const autoplay = document.getElementById('embed-autoplay-check').checked ? '1' : '0';
             const embedUrl = `${baseUrl}embed.html?id=${activeVideo.id}&autoplay=${autoplay}`;
             const iframeCode = `<iframe width="560" height="315" src="${embedUrl}" title="${activeVideo.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+
+            document.getElementById('embed-link-output').value = embedUrl;
             document.getElementById('embed-code-output').value = iframeCode;
+        };
+
+        window.copyDirectEmbedLink = () => {
+            const link = document.getElementById('embed-link-output').value;
+            navigator.clipboard.writeText(link).then(() => {
+                showToast("Direkt embed linki panoya kopyalandı!");
+            });
         };
 
         window.copyEmbedCode = () => {
             const code = document.getElementById('embed-code-output').value;
             navigator.clipboard.writeText(code).then(() => {
-                showToast("Embed kodu panoya kopyalandı!");
+                showToast("Iframe kodu panoya kopyalandı!");
             });
         };
 
